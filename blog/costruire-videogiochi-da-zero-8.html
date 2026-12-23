@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Costruire videogiochi da zero #8 &middot; Minimi Locali</title>
+<meta name="description" content="Aggiungere un personaggio con cui parlare, collisioni tra rettangoli, IsKeyPressed">
+<link rel="alternate" type="application/rss+xml" title="Minimi Locali" href="../feed.xml">
+<link rel="icon" href="../logo.svg">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+<header class="masthead site-head" lang="en">
+  <p class="site-title"><a href="../index.html"><img src="../logo-wide.png" width="1186" height="428" alt="Minimi Locali"></a></p>
+  <nav class="site-nav">
+    <a href="../index.html#writing">Writing</a>
+    <a href="../tutorials.html">Tutorials</a>
+    <a href="../contact.html">Contact</a>
+    <a href="https://www.youtube.com/@minimilocali">YouTube<span aria-hidden="true"> ↗</span></a>
+  </nav>
+</header>
+
+<main>
+<article>
+<h1>Costruire videogiochi da zero #8</h1>
+<p class="subtitle">Aggiungere un personaggio con cui parlare, collisioni tra rettangoli, IsKeyPressed</p>
+<p class="post-meta">Daniele Ceravolo, <time datetime="2026-10-24">24 ottobre 2026</time></p>
+
+<p>La scorsa volta abbiamo implementato le animazioni. In questa parte, inseriremo un NPC con cui Devitt potrà interagire.</p>
+<p>Tra i vari argomenti toccati, scriveremo la nostra prima <code>struct</code>, parleremo di collisioni tra rettangoli, e vedremo come avere uno stato che dura nel tempo.</p>
+<p>Partiamo dal codice della <a href="costruire-videogiochi-da-zero-7.html">parte 7</a>. Come sempre, trovate il codice anche su <a href="https://github.com/mechanapoleon/DoorsToTheUnknown/tree/main/part-07">GitHub</a>.</p>
+<h2>Aggiungere nuove tipologie di oggetti</h2>
+<p>Finora alla scena abbiamo aggiunto solo Devitt, che è quello che controlleremo. Però nel gioco ci sono oggetti di vario tipo, con cui il nostro personaggio può interagire.</p>
+<p>Riflettiamo su come vogliamo definire gli oggetti interagibili. Dobbiamo avere le seguenti cose:</p>
+<ul>
+<li>
+<p>un nome</p>
+</li>
+<li>
+<p>un'immagine</p>
+</li>
+<li>
+<p>posizione</p>
+</li>
+<li>
+<p>l'area in cui il giocatore può interagire.</p>
+</li>
+</ul>
+<p>Tutte queste informazioni andrebbero messe per ogni oggetto con cui vogliamo interagire. Creiamo quindi una struttura dati. Per un ripasso, guardare la <a href="costruire-videogiochi-da-zero-4.html">parte 4</a>.</p>
+<pre><code>Npc :: struct {
+	name: string,
+	texture: rl.Texture2D, 
+	pos: rl.Vector2,
+	area: rl.Rectangle,
+}</code></pre>
+<blockquote>
+<p>La scelta di una struttura dati è una delle più delicate, dato che andrà a definire molte delle scelte che facciamo dopo e impatterà la semplicità del codice. Ho scelto una struttura dati volontariamente molto semplice, con poche proprietà definite. È facile arrivare a sovraingegnerizzare una struttura, pensando di aggiungere feature future.</p>
+<p>Ma campi in più aggiungono più complessità e confusione, e il codice diventa più difficile da inizializzare e mantenere. Oltre a questo, stiamo anche aggiungendo spazio in memoria da riservare. Questo vorrà dire sia uno spazio all'interno della RAM, sia più lentezza di lettura da parte della CPU, che ricordiamo vogliamo faccia tutte le operazioni in un frame. Nel nostro caso è poco importante perché non metteremo molti oggetti in scena, ma quando si hanno parecchi oggetti questo inizia a pesare.</p>
+</blockquote>
+<p>Il nome <em>Npc</em> è l'acronimo di "non player character".</p>
+<p>Prendiamo un asset da mettere nella scena, in modo che il nostro personaggio possa interagirci. Useremo la sprite:</p>
+<pre><code>episode2/characters/Anthony/AnthonyRmb/AnthonyRememberIDLE.png</code></pre>
+<p>che trovate nel solito pacchetto di asset di <a href="https://opengameart.org/content/the-last-door-season-one-complete-assets-pack">The Last Door</a></p>
+<pre><code>nome-del-progetto/
+├── assets/
+│   ├── anthony.png
+│   ├── devitt.png
+│   ├── devitt_walk_1.png
+│   ├── devitt_walk_2.png
+│   ├── devitt_walk_3.png
+│   ├── devitt_walk_4.png
+│   ├── devitt_walk_5.png
+│   ├── devitt_walk_6.png
+│   ├── devitt_walk_7.png
+│   ├── devitt_walk_8.png
+│   └── hall.png
+└── main.odin</code></pre>
+<p>La spirte è <code>320x200</code>, ma l'ho ridimensionata prima a <code>32x20</code>, per averla della stessa grandezza di quella di Devitt.</p>
+<figure><img src="img/costruire-videogiochi-da-zero-8/1.png" width="200" height="320" alt="" loading="lazy"></figure>
+<p>Quando inizializziamo l'oggetto in gioco, dobbiamo scrivere:</p>
+<pre><code>anthony := Npc {
+	name    = "Anthony",
+	texture = rl.LoadTexture("assets/anthony.png"),
+	pos     = rl.Vector2{62 * SCALE, 24 * SCALE},
+	area    = rl.Rectangle{63 * SCALE, 30 * SCALE, 17 * SCALE, 21 * SCALE},
+}</code></pre>
+<p>Vediamo dove mettere Anthony:</p>
+<figure><img src="img/costruire-videogiochi-da-zero-8/2.png" width="1050" height="600" alt="" loading="lazy"></figure>
+<h2>Interazioni e collisioni</h2>
+<p>Per vedere se Devitt può interagire con l'NPC, dobbiamo andare a controllare se il nostro personaggio è nella sua area.</p>
+<p>Useremo la funzione di raylib chiamata <code>CheckCollisionRecs</code>, che come si può intuire dal nome, vede se due rettangoli si sovrappongono. Prima di vedere come è implementata, vorrei che riflettessimo un attimo su come scrivere una funzione di collisione elementare tra due rettangoli.</p>
+<p>Dobbiamo controllare se si verificano quattro condizioni per vedere se Devitt è dentro l'area di collisione dell'NPC.</p>
+<p>Dobbiamo verificare se:</p>
+<ul>
+<li>
+<p>il bordo sinistro di Devitt è a sinistra del bordo destro dell'area di collisione</p>
+</li>
+<li>
+<p>il bordo destro di Devitt è a destra del bordo sinistro dell'area di collisione</p>
+</li>
+<li>
+<p>stessa cosa per le posizioni sopra / sotto</p>
+</li>
+</ul>
+<p>Da qui vi invito a scrivere una vostra implementazione, prima di vedere quella di raylib, che è qui sotto.</p>
+<pre><code>bool CheckCollisionRecs(Rectangle rec1, Rectangle rec2)
+{
+    bool collision = false;
+
+    if ((rec1.x &lt; (rec2.x + rec2.width) &amp;&amp; (rec1.x + rec1.width) &gt; rec2.x) &amp;&amp;
+        (rec1.y &lt; (rec2.y + rec2.height) &amp;&amp; (rec1.y + rec1.height) &gt; rec2.y)) collision = true;
+
+    return collision;
+}</code></pre>
+<p>Definiamo il rettangolo di collisione di Devitt:</p>
+<pre><code>devittCollision := rl.Rectangle{pos.x + offset.x, pos.y + offset.y, dimensions.x, dimensions.y}</code></pre>
+<p>Quindi il nostro check di collisione sarà questo:</p>
+<pre><code>canInteract := rl.CheckCollisionRecs(devittCollision, anthony.area)</code></pre>
+<figure><img src="img/costruire-videogiochi-da-zero-8/3.png" width="1050" height="600" alt="" loading="lazy"></figure>
+<p>Come vedete la funzione ritorna un valore booleano, quindi vero o falso. Dobbiamo scrivere cosa succede nel caso in cui sia vero.</p>
+<p>Per ora quello che faremo sarà aggiungere un "highlighting" del personaggio, dando una certa tinta alla sua sprite. Basterà usare in <code>DrawTextureEx</code> il parametro <code>tint</code>:</p>
+<pre><code>if canInteract {
+	rl.DrawTextureEx(anthony.texture, anthony.pos, 0, SCALE, rl.YELLOW)
+} else {
+	rl.DrawTextureEx(anthony.texture, anthony.pos, 0, SCALE, rl.WHITE)
+}</code></pre>
+<p>Rimando alla <a href="costruire-videogiochi-da-zero-4.html">parte 4</a> per quando è stato introdotto il tint. Se si usa <code>rl.WHITE</code> il colore delle sprite rimane lo stesso, mentre usando <code>rl.YELLOW</code> le stiamo tingendo di giallo.</p>
+<p>Adesso abbiamo un modo per mostrare che il personaggio è interagibile.</p>
+<figure><img src="img/costruire-videogiochi-da-zero-8/4.png" width="1050" height="600" alt="" loading="lazy"></figure>
+<p>Scriviamo quindi l'interazione.</p>
+<p>Nel nostro caso, Anthony dirà qualcosa: "Hello, I'm Anthony." e poi "Nice to meet you." Non ci concentreremo sulla scelta dei font e sull'UI in questo momento. Quello che voglio fare è semplicemente "bloccare" il personaggio durante l'interazione, così può leggere quello che dice Anthony, e poi andare via.</p>
+<h3>Disegnare il testo su raylib</h3>
+<p>In una parte futura vorrei andare nel dettaglio e parlare meglio di font. In questo momento però, ci basta sapere che raylib ha una funzione <code>DrawText</code> che fa al caso nostro:</p>
+<p>Dal <a href="https://www.raylib.com/cheatsheet/cheatsheet.html">cheatsheet di raylib</a>:</p>
+<figure><img src="img/costruire-videogiochi-da-zero-8/5.png" width="1456" height="112" alt="" loading="lazy"></figure>
+<pre><code>void DrawText(const char *text, int posX, int posY, int fontSize, Color color);       // Draw text (using default font)</code></pre>
+<p>Nel nostro caso useremo la posizione di Anthony. Notare che Anthony ha una posizione definita come due numeri <code>f32</code>, mentre <code>DrawText</code> richiede degli <code>int</code>. Dobbiamo quindi fare il <a href="costruire-videogiochi-da-zero-4.html">type casting</a>, ricordando poi di alzare di qualche pixel in modo che siano leggermente sopra (e di scalare questa distanza come per le altre):</p>
+<pre><code>textX := i32(anthony.pos.x)
+textY := i32(anthony.pos.y) + 3 * SCALE
+rl.DrawText("text", textX, textY, 20, rl.WHITE)</code></pre>
+<blockquote>
+<p><strong>Ripasso (<a href="costruire-videogiochi-da-zero-4.html">parte 4</a>):</strong> ricordate che gli <code>int</code> in C sono a 32 bit su quasi tutte le piattaforme, per cui usiamo <code>i32</code>.</p>
+</blockquote>
+<h3>Bloccare il personaggio qualche secondo</h3>
+<p>Adesso manca un ingrediente per finire tutto. Innanzitutto dobbiamo distinguere lo stato in cui il nostro personaggio sta parlando, e per farlo useremo il seguente booleano:</p>
+<pre><code>isTalking := false</code></pre>
+<p>Quindi possiamo costruire finalmente un if. Se Devitt sta parlando, blocchiamo la possibilità di muoversi:</p>
+<pre><code>if !isTalking {
+	if rl.IsKeyDown(.RIGHT) do direction += rl.Vector2{1, 0}
+	if rl.IsKeyDown(.LEFT)  do direction += rl.Vector2{-1, 0}
+}</code></pre>
+<p>Fuori dal loop definiamo un timer per le battute:</p>
+<pre><code>talkTimer : f32 = 0</code></pre>
+<p>Nel nostro ciclo scriviamo come fare avvenire il dialogo:</p>
+<pre><code>if isTalking {
+	textX := i32(anthony.pos.x)
+	textY := i32(anthony.pos.y) + 3 * SCALE
+	talkTimer += dt
+	if talkTimer &lt; 1.5 {
+		rl.DrawText("Hello, I'm Anthony.", textX, textY, 20, rl.WHITE)
+	} else if talkTimer &lt; 3 {
+		rl.DrawText("Nice to meet you.", textX, textY, 20, rl.WHITE)
+	} else {
+		isTalking = false
+		talkTimer = 0
+	}
+} else if canInteract &amp;&amp; rl.IsKeyPressed(.E) {
+	isTalking = true
+}</code></pre>
+<blockquote>
+<p>Non avevamo ancora introdotto <code>IsKeyPressed</code>. Come sempre, guardate la <a href="https://www.raylib.com/cheatsheet/cheatsheet.html">documentazione di raylib</a>. La differenza principale con <code>IsKeyDown</code> è che <code>IsKeyPressed</code> è vera solo nel frame in cui il tasto è stato premuto. Se avessimo usato <code>IsKeyDown</code> e avessimo tenuto il tasto durante tutto il dialogo, alla conclusione di questo sarebbe ripartito da capo.</p>
+</blockquote>
+<p>Quindi, scriviamo il codice completo:</p>
+<pre><code>package main
+
+import rl "vendor:raylib"
+import "core:math/linalg"
+
+NATIVE_WINDOW_WIDTH :: 105
+NATIVE_WINDOW_HEIGHT :: 60
+SCALE :: 10
+WINDOW_WIDTH :: NATIVE_WINDOW_WIDTH * SCALE
+WINDOW_HEIGHT :: NATIVE_WINDOW_HEIGHT * SCALE
+SPEED :: 30 * SCALE
+FRAME_DURATION :: 0.1
+
+
+Npc :: struct {
+	name: string,
+	texture: rl.Texture2D,
+	pos: rl.Vector2,
+	area: rl.Rectangle,
+}
+
+
+main :: proc() {
+	rl.InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "window")
+	defer rl.CloseWindow()
+
+	devittSprite := rl.LoadImage("assets/devitt.png")
+	defer rl.UnloadImage(devittSprite)
+	devittWalkFrames : [8]rl.Texture2D
+	devittWalkFrames = [8]rl.Texture2D{
+		rl.LoadTexture("assets/devitt_walk_1.png"),
+		rl.LoadTexture("assets/devitt_walk_2.png"),
+		rl.LoadTexture("assets/devitt_walk_3.png"),
+		rl.LoadTexture("assets/devitt_walk_4.png"),
+		rl.LoadTexture("assets/devitt_walk_5.png"),
+		rl.LoadTexture("assets/devitt_walk_6.png"),
+		rl.LoadTexture("assets/devitt_walk_7.png"),
+		rl.LoadTexture("assets/devitt_walk_8.png"),
+	}
+
+	defer rl.UnloadTexture(devittWalkFrames[0])
+	defer rl.UnloadTexture(devittWalkFrames[1])
+	defer rl.UnloadTexture(devittWalkFrames[2])
+	defer rl.UnloadTexture(devittWalkFrames[3])
+	defer rl.UnloadTexture(devittWalkFrames[4])
+	defer rl.UnloadTexture(devittWalkFrames[5])
+	defer rl.UnloadTexture(devittWalkFrames[6])
+	defer rl.UnloadTexture(devittWalkFrames[7])
+
+	animationFrame := 0
+	animationFrameTimer : f32 = 0
+	facingLeft : bool = false
+	isTalking : bool = false
+	talkTimer : f32 = 0
+
+	hall := rl.LoadTexture("assets/hall.png")
+	defer rl.UnloadTexture(hall)
+	anthony := Npc {
+		name = "Anthony",
+		texture = rl.LoadTexture("assets/anthony.png"),
+		pos = rl.Vector2{62 * SCALE, 24 * SCALE},
+		area = rl.Rectangle{63 * SCALE, 30 * SCALE, 17 * SCALE, 21 * SCALE},
+	}
+	defer rl.UnloadTexture(anthony.texture)
+	devitt := rl.LoadTexture("assets/devitt.png")
+	defer rl.UnloadTexture(devitt)
+
+	devittCollisionBorder := rl.GetImageAlphaBorder(devittSprite, 0)
+
+	pos := rl.Vector2{46, 24} * SCALE
+
+	dimensions := rl.Vector2{devittCollisionBorder.width, devittCollisionBorder.height} * SCALE
+	offset := rl.Vector2{devittCollisionBorder.x, devittCollisionBorder.y} * SCALE
+
+	rl.SetTargetFPS(60)
+
+	for !rl.WindowShouldClose() {
+		rl.BeginDrawing()
+		rl.ClearBackground(rl.BLACK)
+		rl.DrawTextureEx(hall, {0, 0}, 0, SCALE, rl.WHITE)
+		dt := rl.GetFrameTime()
+		direction := rl.Vector2{0, 0}
+
+		if !isTalking {
+			if rl.IsKeyDown(.RIGHT) do direction += rl.Vector2{1, 0}
+			if rl.IsKeyDown(.LEFT)  do direction += rl.Vector2{-1, 0}
+		}
+
+		direction = linalg.normalize0(direction)
+		vel := direction * SPEED
+		pos = pos + vel * dt
+
+		pos.x = clamp(pos.x, -offset.x, WINDOW_WIDTH - dimensions.x - offset.x)
+
+		devittCollision := rl.Rectangle{pos.x + offset.x, pos.y + offset.y, dimensions.x, dimensions.y}
+		canInteract := rl.CheckCollisionRecs(devittCollision, anthony.area)
+
+		if direction.x == -1 do facingLeft = true
+		if direction.x == 1 do facingLeft = false
+
+		source := rl.Rectangle{0, 0, f32(devitt.width), f32(devitt.height)}
+		if facingLeft do source.width = -source.width
+
+		dest := rl.Rectangle{pos.x, pos.y, f32(devitt.width) * SCALE, f32(devitt.height) * SCALE}
+
+		if canInteract {
+			rl.DrawTextureEx(anthony.texture, anthony.pos, 0, SCALE, rl.YELLOW)
+		} else {
+			rl.DrawTextureEx(anthony.texture, anthony.pos, 0, SCALE, rl.WHITE)
+		}
+
+		if direction.x == 0 {
+			rl.DrawTexturePro(devitt, source, dest, {0, 0}, 0, rl.WHITE)
+			animationFrame = 0
+			animationFrameTimer = 0
+		} else {
+			animationFrameTimer += dt
+			if animationFrameTimer &gt;= FRAME_DURATION {
+				animationFrameTimer = 0
+				animationFrame += 1
+				if animationFrame == 8 do animationFrame = 0
+			}
+			rl.DrawTexturePro(devittWalkFrames[animationFrame], source, dest, {0, 0}, 0, rl.WHITE)
+		}
+
+		if isTalking {
+			textX := i32(anthony.pos.x)
+			textY := i32(anthony.pos.y) + 3 * SCALE
+			talkTimer += dt
+			if talkTimer &lt; 1.5 {
+				rl.DrawText("Hello, I'm Anthony.", textX, textY, 20, rl.WHITE)
+			} else if talkTimer &lt; 3 {
+				rl.DrawText("Nice to meet you.", textX, textY, 20, rl.WHITE)
+			} else {
+				isTalking = false
+				talkTimer = 0
+			}
+		} else if canInteract &amp;&amp; rl.IsKeyPressed(.E) {
+			isTalking = true
+		}
+
+		rl.EndDrawing()
+	}
+}</code></pre>
+<figure><img src="img/costruire-videogiochi-da-zero-8/6.gif" width="1050" height="600" alt="" loading="lazy"></figure>
+<h2>Conclusioni</h2>
+<p>Già con le cose viste adesso ed un po' di fantasia è possibile fare molto. Ci sono ancora tante cose da implementare, ma vi spingo a provare a fare il vostro gioco (non necessariamente un gioco investigativo, come quello che stiamo costruendo qui!).</p>
+<p>Non ho ancora deciso cosa vedremo nella prossima parte. Forse inizieremo ad implementare una UI semplice per dei menù.</p>
+<p>Vi ricordo di seguirmi. Per favore mettete un mi piace all'articolo o scrivetemi nei commenti. Se saremo in abbastanza potrei aprire un canale Discord o fare uno showcase di quello che stiamo facendo.</p>
+<h2>Ringraziamenti e licenze</h2>
+<ul>
+<li>
+<p>Grazie a Giovanni, che sta portando avanti una <a href="https://github.com/Giomamo/Costruire-videogiochi-da-zero">versione in C del codice</a> della serie.</p>
+</li>
+<li>
+<p>Asset grafici tratti da <em>The Last Door</em> di <a href="https://thegamekitchen.com/">The Game Kitchen</a>, distribuito con licenza <a href="https://creativecommons.org/licenses/by/3.0/">Creative Commons Attribution 3.0 Unported</a>.</p>
+</li>
+<li>
+<p><a href="https://opengameart.org/content/the-last-door-season-one-complete-assets-pack">Pacchetto originale su OpenGameArt</a></p>
+</li>
+</ul>
+</article>
+
+  <nav class="series-nav">
+    <a href="costruire-videogiochi-da-zero-7.html">&larr; Parte 7</a>
+    <a class="next" href="costruire-videogiochi-da-zero-9.html">Parte 9 &rarr;</a>
+  </nav>
+  <p class="post-nav"><a href="../tutorials.html" lang="en">&larr; All tutorials</a></p>
+</main>
+
+<footer class="site-foot" lang="en">
+  <p>
+    Newsletters: <a href="https://mechanapoleon.substack.com/" rel="me">Minimi Locali</a> &middot;
+    <a href="https://doorstotheunknown.substack.com/">Doors to the Unknown</a>
+  </p>
+  <p>
+    <a href="https://www.youtube.com/@minimilocali">YouTube</a> &middot;
+    <a href="https://github.com/mechanapoleon">GitHub</a> &middot;
+    <a href="../feed.xml">RSS</a>
+  </p>
+</footer>
+
+</body>
+</html>

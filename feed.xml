@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Minimi Locali</title>
+    <link>https://mechanapoleon.github.io/</link>
+    <description>Math, artificial intelligence and game development.</description>
+    <atom:link href="https://mechanapoleon.github.io/feed.xml" rel="self" type="application/rss+xml"/>
+
+    <item>
+      <title>You shouldn’t worry too much about AI clones as an Indie Developer</title>
+      <link>https://mechanapoleon.github.io/blog/ai-clones-indie-developers.html</link>
+      <guid isPermaLink="true">https://mechanapoleon.github.io/blog/ai-clones-indie-developers.html</guid>
+      <pubDate>Sat, 12 Dec 2026 13:35:04 +0000</pubDate>
+      <description>Don’t Panic: you are not competing in the same market</description>
+    </item>
+    <item>
+      <title>Costruire videogiochi da zero #9</title>
+      <link>https://mechanapoleon.github.io/blog/costruire-videogiochi-da-zero-9.html</link>
+      <guid isPermaLink="true">https://mechanapoleon.github.io/blog/costruire-videogiochi-da-zero-9.html</guid>
+      <pubDate>Sat, 31 Oct 2026 14:01:27 +0000</pubDate>
+      <description>Le funzioni, i colori delle immagini e i cicli for</description>
+    </item>
+    <item>
+      <title>Costruire videogiochi da zero #8</title>
+      <link>https://mechanapoleon.github.io/blog/costruire-videogiochi-da-zero-8.html</link>
+      <guid isPermaLink="true">https://mechanapoleon.github.io/blog/costruire-videogiochi-da-zero-8.html</guid>
+      <pubDate>Sat, 24 Oct 2026 16:18:50 +0000</pubDate>
+      <description>Aggiungere un personaggio con cui parlare, collisioni tra rettangoli, IsKeyPressed</description>
+    </item>
+    <item>
+      <title>Costruire videogiochi da zero #7</title>
+      <link>https://mechanapoleon.github.io/blog/costruire-videogiochi-da-zero-7.html</link>
+      <guid isPermaLink="true">https://mechanapoleon.github.io/blog/costruire-videogiochi-da-zero-7.html</guid>
+      <pubDate>Sat, 17 Oct 2026 07:00:56 +0000</pubDate>
+      <description>Base delle animazioni, if ... else</description>
+    </item>
+    <item>
+      <title>Costruire videogiochi da zero #6</title>
+      <link>https://mechanapoleon.github.io/blog/costruire-videogiochi-da-zero-6.html</link>
+      <guid isPermaLink="true">https://mechanapoleon.github.io/blog/costruire-videogiochi-da-zero-6.html</guid>
+      <pubDate>Sat, 10 Oct 2026 07:01:07 +0000</pubDate>
+      <description>Aggiungere uno sfondo e riordinare il codice</description>
+    </item>
+    <item>
+      <title>Costruire videogiochi da zero #5</title>
+      <link>https://mechanapoleon.github.io/blog/costruire-videogiochi-da-zero-5.html</link>
+      <guid isPermaLink="true">https://mechanapoleon.github.io/blog/costruire-videogiochi-da-zero-5.html</guid>
+      <pubDate>Sat, 03 Oct 2026 09:38:09 +0000</pubDate>
+      <description>Risolviamo un problema e guardiamo il formato PNG</description>
+    </item>
+    <item>
+      <title>Costruire videogiochi da zero #4</title>
+      <link>https://mechanapoleon.github.io/blog/costruire-videogiochi-da-zero-4.html</link>
+      <guid isPermaLink="true">https://mechanapoleon.github.io/blog/costruire-videogiochi-da-zero-4.html</guid>
+      <pubDate>Sat, 26 Sep 2026 07:02:03 +0000</pubDate>
+      <description>array, strutture dati, la funzione clamp, come caricare e disegnare texture sullo schermo e la conversione di tipo</description>
+    </item>
+    <item>
+      <title>Costruire videogiochi da zero #3</title>
+      <link>https://mechanapoleon.github.io/blog/costruire-videogiochi-da-zero-3.html</link>
+      <guid isPermaLink="true">https://mechanapoleon.github.io/blog/costruire-videogiochi-da-zero-3.html</guid>
+      <pubDate>Sat, 19 Sep 2026 07:00:58 +0000</pubDate>
+      <description>Fare delle azioni premendo un tasto, costrutto if, calcolo vettori 2D</description>
+    </item>
+    <item>
+      <title>Costruire videogiochi da zero #2</title>
+      <link>https://mechanapoleon.github.io/blog/costruire-videogiochi-da-zero-2.html</link>
+      <guid isPermaLink="true">https://mechanapoleon.github.io/blog/costruire-videogiochi-da-zero-2.html</guid>
+      <pubDate>Mon, 14 Sep 2026 15:29:39 +0000</pubDate>
+      <description>FPS, tipi dati, disegnare un rettangolo e muoverlo</description>
+    </item>
+    <item>
+      <title>Costruire videogiochi da zero #1</title>
+      <link>https://mechanapoleon.github.io/blog/costruire-videogiochi-da-zero-1.html</link>
+      <guid isPermaLink="true">https://mechanapoleon.github.io/blog/costruire-videogiochi-da-zero-1.html</guid>
+      <pubDate>Thu, 10 Sep 2026 20:20:10 +0000</pubDate>
+      <description>Aprire una finestra di gioco con raylib</description>
+    </item>
+    <item>
+      <title>Costruire videogiochi da zero #0</title>
+      <link>https://mechanapoleon.github.io/blog/costruire-videogiochi-da-zero-0.html</link>
+      <guid isPermaLink="true">https://mechanapoleon.github.io/blog/costruire-videogiochi-da-zero-0.html</guid>
+      <pubDate>Mon, 07 Sep 2026 16:12:50 +0000</pubDate>
+      <description>Introduzione alla serie e il nostro primo programma</description>
+    </item>
+    <item>
+      <title>OpenAI ha smentito una congettura di Erdős</title>
+      <link>https://mechanapoleon.github.io/blog/openai-congettura-erdos.html</link>
+      <guid isPermaLink="true">https://mechanapoleon.github.io/blog/openai-congettura-erdos.html</guid>
+      <pubDate>Sun, 31 May 2026 09:37:07 +0000</pubDate>
+      <description>Inquadriamola nel contesto giusto, distinguendo marketing dal contenuto reale</description>
+    </item>
+    <item>
+      <title>Le LLM risolvono la fisica teorica? Guardiamo un po' nel dettaglio</title>
+      <link>https://mechanapoleon.github.io/blog/llm-fisica-teorica.html</link>
+      <guid isPermaLink="true">https://mechanapoleon.github.io/blog/llm-fisica-teorica.html</guid>
+      <pubDate>Wed, 25 Feb 2026 15:31:59 +0000</pubDate>
+      <description>Analisi di un paper e vediamo cosa c'è sotto il fumo</description>
+    </item>
+    <item>
+      <title>Come funziona DeepSeek-R1 - Molto più di quello che volevate sapere</title>
+      <link>https://mechanapoleon.github.io/blog/come-funziona-deepseek-r1.html</link>
+      <guid isPermaLink="true">https://mechanapoleon.github.io/blog/come-funziona-deepseek-r1.html</guid>
+      <pubDate>Thu, 13 Feb 2025 11:35:02 +0000</pubDate>
+      <description>Diventando intelligenti pensando tra sé e sé</description>
+    </item>
+    <item>
+      <title>LLM e Matematica: Come l'AI sta Rivoluzionando le Dimostrazioni dei Teoremi</title>
+      <link>https://mechanapoleon.github.io/blog/llm-e-matematica.html</link>
+      <guid isPermaLink="true">https://mechanapoleon.github.io/blog/llm-e-matematica.html</guid>
+      <pubDate>Fri, 31 Jan 2025 11:23:59 +0000</pubDate>
+      <description>Dove parlo di un po' di cose accadute negli ultimi anni</description>
+    </item>
+
+  </channel>
+</rss>

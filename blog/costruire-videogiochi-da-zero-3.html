@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Costruire videogiochi da zero #3 &middot; Minimi Locali</title>
+<meta name="description" content="Fare delle azioni premendo un tasto, costrutto if, calcolo vettori 2D">
+<link rel="alternate" type="application/rss+xml" title="Minimi Locali" href="../feed.xml">
+<link rel="icon" href="../logo.svg">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+<header class="masthead site-head" lang="en">
+  <p class="site-title"><a href="../index.html"><img src="../logo-wide.png" width="1186" height="428" alt="Minimi Locali"></a></p>
+  <nav class="site-nav">
+    <a href="../index.html#writing">Writing</a>
+    <a href="../tutorials.html">Tutorials</a>
+    <a href="../contact.html">Contact</a>
+    <a href="https://www.youtube.com/@minimilocali">YouTube<span aria-hidden="true"> ↗</span></a>
+  </nav>
+</header>
+
+<main>
+<article>
+<h1>Costruire videogiochi da zero #3</h1>
+<p class="subtitle">Fare delle azioni premendo un tasto, costrutto if, calcolo vettori 2D</p>
+<p class="post-meta">Daniele Ceravolo, <time datetime="2026-09-19">19 settembre 2026</time></p>
+
+<p>L’obiettivo di questo capitolo sarà quello di muovere il rettangolo che avevamo creato nella parte precedente usando la tastiera.<br>Toccheremo vari argomenti: binding dei comandi da tastiera, costrutto <em>if</em>, e un po’ di calcolo di vettori.</p>
+<p>Partiamo dal codice scritto la scorsa volta, che trovate <a href="costruire-videogiochi-da-zero-2.html">qui</a>.</p>
+<h2>Premere un tasto</h2>
+<p>Adesso vedremo delle funzioni per associare degli input del giocatore a un comportamento del programma.<br>La libreria raylib fortunatamente ci viene in aiuto. Guardiamo il nostro amato cheatsheet:</p>
+<figure><img class="paper" src="img/costruire-videogiochi-da-zero-3/1.png" width="1456" height="442" alt="" loading="lazy"></figure>
+<p>Questa è solo una parte dei comandi che sono disponibili in raylib per gestire gli input.</p>
+<p>In particolare a noi interessa</p>
+<pre><code>bool IsKeyDown(int key)</code></pre>
+<p>Che, come dice il nome, ci dice se un certo tasto è premuto.</p>
+<blockquote>
+<p><strong>Nota:</strong> quando il nome di una funzione inizia con <em>Is</em>, c’è un’assunzione implicita che questa debba restituire un valore <em>vero</em> o <em>falso</em>, come se fosse posta sotto forma di domanda.</p>
+</blockquote>
+<p>Notate una cosa strana: la funzione <em>IsKeyDown</em> ha come argomento un numero, ma noi vogliamo darle come argomento un tasto.</p>
+<p>Questo accade perché raylib rappresenta i tasti tramite dei codici numerici. Per molti tasti questa mappatura corrisponde alla convenzione <a href="https://it.wikipedia.org/wiki/ASCII">ASCII</a>. Per esempio, al tasto A corrisponde il numero 65.</p>
+<blockquote>
+<p>Raylib usa i <a href="https://www.glfw.org/docs/latest/group__keys.html">key code definiti da GLFW</a>, e i nomi che raylib dà a questi codici li trovate <a href="https://github.com/raysan5/raylib/blob/87ce282eeedf292b79a7542b5ed42ed639b09e35/src/raylib.h#L589C1-L590C1">nel suo codice sorgente</a> (il link punta alla versione dell’ultimo commit al momento in cui scrivo). I key code di GLFW corrispondono a quelli ASCII per le configurazioni da tastiera</p>
+</blockquote>
+<p>Ricordare però quale numero usare per un certo tasto è piuttosto noioso. Qui viene in aiuto il binding di raylib per Odin, il quale ha un comodo oggetto, <em><a href="https://pkg.odin-lang.org/vendor/raylib/#KeyboardKey">KeyboardKey</a></em>, con cui possiamo trovare il numero partendo dal nome del tasto.</p>
+<p>Quindi se vogliamo controllare il tasto <em>A</em>, possiamo usare:</p>
+<pre><code>rl.IsKeyDown(65)</code></pre>
+<p>oppure</p>
+<pre><code>rl.IsKeyDown(.A)</code></pre>
+<p>Il secondo ha il vantaggio di essere più leggibile.</p>
+<p>Una cosa importante da tenere a mente è che questi binding sono pensati per tastiere con layout americano, che è leggermente diverso da quello delle tastiere italiane.<br>Ci sono modi per ovviare a questo, usando <em>GetKeyPressed()</em> per andare a ridefinire i tasti, ma al momento non ci serve.</p>
+<p>Possiamo quindi scrivere il nostro codice:</p>
+<pre><code>package main
+
+import rl "vendor:raylib"
+
+WINDOW_WIDTH :: 1280
+WINDOW_HEIGHT :: 640
+
+main :: proc() {
+	rl.InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "window")
+	defer rl.CloseWindow()
+	
+	pos := rl.Vector2{100, 100}
+	dimensions := rl.Vector2{80, 50}
+	
+	rl.SetTargetFPS(60)
+	
+	for !rl.WindowShouldClose() {
+		rl.BeginDrawing()
+		rl.ClearBackground(rl.BLACK)
+		dt := rl.GetFrameTime()
+		if rl.IsKeyDown(.RIGHT) {
+			vel := rl.Vector2{100, 0}
+			pos = pos + vel * dt
+		}
+		rl.DrawRectangleV(pos, dimensions, rl.BLUE)
+		rl.EndDrawing()
+	}	
+	
+}</code></pre>
+<p>Vediamo le parti nuove.<br>Innanzitutto abbiamo un nuovo costrutto da spiegare, che è l’<em>if</em>.<br>Il concetto è abbastanza semplice: se si verifica la condizione dopo l’if, allora fai le cose scritte nelle parentesi graffe.<br>Nel nostro caso quindi il gioco controlla se è vera la condizione <em>rl.IsKeyDown(.RIGHT)</em>, e se vera, assegna alla velocità un certo valore e ricalcola la posizione.</p>
+<p>Fate un test andando ad aprire il gioco con</p>
+<pre><code>odin run .</code></pre>
+<p>Adesso dovreste vedere il rettangolo muoversi se premete la freccia destra.<br>Aggiungere le altre tre direzioni è facile, provate a farlo voi. Il codice comunque è qui sotto:</p>
+<pre><code>package main
+
+import rl "vendor:raylib"
+
+WINDOW_WIDTH :: 1280
+WINDOW_HEIGHT :: 640
+
+main :: proc() {
+	rl.InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "window")
+	defer rl.CloseWindow()
+	
+	pos := rl.Vector2{100, 100}
+	dimensions := rl.Vector2{80, 50}
+	
+	rl.SetTargetFPS(60)
+	
+	for !rl.WindowShouldClose() {
+		rl.BeginDrawing()
+		rl.ClearBackground(rl.BLACK)
+		dt := rl.GetFrameTime()
+		if rl.IsKeyDown(.RIGHT) {
+			vel := rl.Vector2{100, 0}
+			pos = pos + vel * dt
+		}
+		if rl.IsKeyDown(.LEFT) {
+			vel := rl.Vector2{-100, 0}
+			pos = pos + vel * dt
+		}
+		if rl.IsKeyDown(.UP) {
+			vel := rl.Vector2{0, -100}
+			pos = pos + vel * dt
+		}
+		if rl.IsKeyDown(.DOWN) {
+			vel := rl.Vector2{0, 100}
+			pos = pos + vel * dt
+		}						
+		rl.DrawRectangleV(pos, dimensions, rl.BLUE)
+		rl.EndDrawing()
+	}	
+}</code></pre>
+<p>Iniziamo a notare un problema: se ci muoviamo in diagonale, premendo due tasti contemporaneamente, ci muoveremo a una velocità maggiore rispetto a quando ci muoviamo nelle direzioni verticali e orizzontali.<br>Ma prima di risolvere questo problema, rendiamo il codice più chiaro.</p>
+<h2>Refactoring</h2>
+<p>Un concetto che vorrei emergesse da questa serie è che è molto utile cercare di arrivare ad avere codice chiaro e semplice, per vari motivi.<br>Avere codice chiaro permette di perdere meno tempo con lo sviluppo dopo, e si insinuano meno errori.<br>Non c’è un modo unico di programmare in maniera chiara, e spesso è una questione di gusto e di bilanciamento di diversi trade off.</p>
+<blockquote>
+<p>Quando vi danno un consiglio di programmazione, prendetelo sempre in maniera critica. Ricordate: <em>solo un Sith vive di assoluti</em>.</p>
+</blockquote>
+<p>Nel nostro caso abbiamo che c’è molto codice ripetuto. Innanzitutto la costante numerica della velocità è ripetuta quattro volte.</p>
+<p>Possiamo andare ad estrarla:</p>
+<pre><code>package main
+
+import rl "vendor:raylib"
+
+WINDOW_WIDTH :: 1280
+WINDOW_HEIGHT :: 640
+SPEED :: 100
+
+main :: proc() {
+	rl.InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "window")
+	defer rl.CloseWindow()
+	
+	pos := rl.Vector2{100, 100}
+	dimensions := rl.Vector2{80, 50}
+	
+	rl.SetTargetFPS(60)
+	
+	for !rl.WindowShouldClose() {
+		rl.BeginDrawing()
+		rl.ClearBackground(rl.BLACK)
+		dt := rl.GetFrameTime()
+		if rl.IsKeyDown(.RIGHT) {
+			vel := rl.Vector2{SPEED, 0}
+			pos = pos + vel * dt
+		}
+		if rl.IsKeyDown(.LEFT) {
+			vel := rl.Vector2{-SPEED, 0}
+			pos = pos + vel * dt
+		}
+		if rl.IsKeyDown(.UP) {
+			vel := rl.Vector2{0, -SPEED}
+			pos = pos + vel * dt
+		}
+		if rl.IsKeyDown(.DOWN) {
+			vel := rl.Vector2{0, SPEED}
+			pos = pos + vel * dt
+		}						
+		rl.DrawRectangleV(pos, dimensions, rl.BLUE)
+		rl.EndDrawing()
+	}	
+}
+</code></pre>
+<p>Poi, vediamo che tutti gli if vanno a ricalcolare la posizione. Si può quindi estrarre quel calcolo e metterlo fuori:</p>
+<pre><code>package main
+
+import rl "vendor:raylib"
+
+WINDOW_WIDTH :: 1280
+WINDOW_HEIGHT :: 640
+SPEED :: 100
+
+main :: proc() {
+	rl.InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "window")
+	defer rl.CloseWindow()
+	
+	pos := rl.Vector2{100, 100}
+	dimensions := rl.Vector2{80, 50}
+	
+	rl.SetTargetFPS(60)
+	
+	for !rl.WindowShouldClose() {
+		rl.BeginDrawing()
+		rl.ClearBackground(rl.BLACK)
+		dt := rl.GetFrameTime()
+		vel := rl.Vector2{0, 0}
+		if rl.IsKeyDown(.RIGHT) {
+			vel += rl.Vector2{SPEED, 0}
+		}
+		if rl.IsKeyDown(.LEFT) {
+			vel += rl.Vector2{-SPEED, 0}
+		}
+		if rl.IsKeyDown(.UP) {
+			vel += rl.Vector2{0, -SPEED}
+		}
+		if rl.IsKeyDown(.DOWN) {
+			vel += rl.Vector2{0, SPEED}
+		}
+		pos = pos + vel * dt
+		rl.DrawRectangleV(pos, dimensions, rl.BLUE)
+		rl.EndDrawing()
+	}	
+}</code></pre>
+<p>A inizio frame, settiamo <em>vel</em> a 0, così evitiamo che si porti dietro il valore del frame precedente.</p>
+<p>Qui vale la pena soffermarsi un attimo, perché avrete notato che adesso, anche quando il rettangolo sta fermo, il gioco fa due operazioni in più nel <em>for</em>, che nella versione di prima non faceva:</p>
+<ul>
+<li>
+<p>assegna 0 a <em>vel</em></p>
+</li>
+<li>
+<p>ricalcola la posizione, anche se questa non è stata aggiornata.</p>
+</li>
+</ul>
+<p>Questo vuol dire che stiamo usando più risorse in quel caso. Però, se notiamo, quando prima andavamo in diagonale premendo più tasti, il gioco andava a ricalcolare l’update alla posizione e velocità due volte, mentre adesso lo fa una volta.</p>
+<p>Quindi ci troviamo davanti a un trade off a cui accennavo all’inizio del capitolo, dove bisogna scegliere tra due opzioni computazionali.<br>Per questo tipo di cose però non è un problema. Dato che lavoriamo in un regime di 60 fps, vuol dire che abbiamo circa 16.6 millisecondi per fare tutte le nostre operazioni, e le operazioni come quelle messe sopra tra due numeri sono calcoli dell’ordine di nanosecondi, quindi milioni di volte in meno.<br>Dopodiché, ci sono altre operazioni nel frame che costano di più, per esempio <em>EndDrawing()</em>, che deve comunicare alla GPU tutte le istruzioni di rendering precedenti e pesa ordini di grandezza in più rispetto a delle semplici somme o moltiplicazioni.</p>
+<blockquote>
+<p><strong>Nota su inglese e fisica:</strong> in inglese il vettore velocità e la velocità in numero hanno due nomi diversi. Il primo viene chiamato <em>velocity</em>, il secondo viene chiamato <em>speed</em>. Userò questa terminologia nel codice.</p>
+</blockquote>
+<h3>Ultimo clean up</h3>
+<p>Posso scrivere gli <em>if</em> anche in una sola riga di codice in Odin:</p>
+<pre><code>if condition {
+	statement
+}</code></pre>
+<p>è equivalente a</p>
+<pre><code>if condition { statement }</code></pre>
+<p>Se inline, <em>Odin</em> fornisce anche la possibilità di togliere le graffe, usando la parola chiave <code>do</code>:</p>
+<pre><code>if condition do statement</code></pre>
+<p>Quindi in maniera più compatta:</p>
+<pre><code>package main
+
+import rl "vendor:raylib"
+
+WINDOW_WIDTH :: 1280
+WINDOW_HEIGHT :: 640
+SPEED :: 100
+
+main :: proc() {
+	rl.InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "window")
+	defer rl.CloseWindow()
+	
+	pos := rl.Vector2{100, 100}
+	dimensions := rl.Vector2{80, 50}
+	
+	rl.SetTargetFPS(60)
+	
+	for !rl.WindowShouldClose() {
+		rl.BeginDrawing()
+		rl.ClearBackground(rl.BLACK)
+		dt := rl.GetFrameTime()
+		vel := rl.Vector2{0, 0}
+		if rl.IsKeyDown(.RIGHT) do vel += rl.Vector2{SPEED, 0}
+		if rl.IsKeyDown(.LEFT)  do vel += rl.Vector2{-SPEED, 0}
+		if rl.IsKeyDown(.UP)    do vel += rl.Vector2{0, -SPEED}
+		if rl.IsKeyDown(.DOWN)  do vel += rl.Vector2{0, SPEED}
+		pos = pos + vel * dt
+		rl.DrawRectangleV(pos, dimensions, rl.BLUE)
+		rl.EndDrawing()
+	}	
+}</code></pre>
+<h2>Risolvere il problema della diagonale</h2>
+<p>Tra i problemi lasciati da risolvere, c’è quello del movimento in diagonale che è più veloce. Per capirlo abbiamo bisogno di un po’ di matematica.<br>Il vettore velocità potete vederlo come una freccia. Supponiamo di muoverci verso destra e in basso, quindi abbiamo due vettori velocità:</p>
+<pre><code>vel_1 = (100, 0)
+vel_2 = (0, 100)</code></pre>
+<p>Per calcolare la lunghezza (e quindi l’intensità) di un vettore <code>v = (x, y)</code>, bisogna usare la seguente formula:</p>
+<p><em>lunghezza di v = √(x² + y²)</em></p>
+<p>dove √ è l’operazione di radice quadrata. Usiamola per vedere la lunghezza di <code>vel_1</code> e <code>vel_2</code>:</p>
+<pre><code>lunghezza di vel_1 = √(100² + 0²) = √(100²) = 100
+lunghezza di vel_2 = √(0² + 100²) = √(100²) = 100</code></pre>
+<p>I due vettori hanno la stessa lunghezza.</p>
+<figure><img class="paper" src="img/costruire-videogiochi-da-zero-3/2.png" width="1445" height="1445" alt="" loading="lazy"></figure>
+<p>Ma se prendiamo la loro somma vettoriale:</p>
+<pre><code>vel = vel_1 + vel_2 = (100, 100)</code></pre>
+<p>abbiamo la lunghezza:</p>
+<pre><code>lunghezza di vel = √(100² + 100²)
+                 = √(2 × 100²)
+                 = √2 × 100
+                 ≈ 1.414 × 100
+                 ≈ 141.4</code></pre>
+<figure><img class="paper" src="img/costruire-videogiochi-da-zero-3/3.png" width="1445" height="1445" alt="" loading="lazy"></figure>
+<p>Quindi il vettore velocità della somma è più lungo di circa il 40% rispetto a quello dei due singoli movimenti, e questo spiega l’aumento di velocità.</p>
+<p>Come fare quindi a risolvere questo problema? Dovremmo andare a specificare che premendo i tasti non andiamo a decidere la lunghezza del vettore, ma invece a scegliere la sua <em>direzione</em>.</p>
+<h3>Calcolare la direzione</h3>
+<p>Un vettore in due dimensioni può essere definito da due parametri, una direzione e una lunghezza.<br>Nel nostro caso, la lunghezza è <em>SPEED</em>, che dice quanto veloce andrà il rettangolo.</p>
+<p><em>vel = direzione x SPEED</em></p>
+<p>Possiamo quindi riscrivere:</p>
+<pre><code>direction := rl.Vector2{0, 0}
+if rl.IsKeyDown(.RIGHT) do direction += rl.Vector2{1, 0}
+if rl.IsKeyDown(.LEFT)  do direction += rl.Vector2{-1, 0}
+if rl.IsKeyDown(.UP)    do direction += rl.Vector2{0, -1}
+if rl.IsKeyDown(.DOWN)  do direction += rl.Vector2{0, 1}
+vel := direction * SPEED</code></pre>
+<p>Questo è un modo diverso per scrivere la stessa cosa di prima. Il problema è quando premo due frecce, perché posso avere</p>
+<pre><code>direction = rl.Vector2{1, 1}</code></pre>
+<p>che avrà lunghezza di circa 1.414.</p>
+<p>Il trucco che si usa è quello di <em>normalizzare</em> il vettore direzione in modo che abbia una lunghezza 1.<br>Normalizzare è il termine tecnico che si usa per dire che divideremo il vettore per la lunghezza:</p>
+<pre><code>direction = rl.Vector2{1, 1} / 1.414</code></pre>
+<p>In questo modo, quando calcoleremo la lunghezza, vedremo che questa farà 1.</p>
+<p>Questo tipo di operazioni ricadono nell’ambito dell’algebra lineare. È opportuno avere una infarinatura di algebra lineare se si vuole lavorare nella programmazione di videogiochi.<br>Odin ha una libreria core che ha un po’ di operazioni di algebra lineare, tra cui questa di normalizzazione. Abbiamo quindi:</p>
+<pre><code>direction := rl.Vector2{0, 0}
+
+if rl.IsKeyDown(.RIGHT) do direction += rl.Vector2{1, 0}
+if rl.IsKeyDown(.LEFT)  do direction += rl.Vector2{-1, 0}
+if rl.IsKeyDown(.UP)    do direction += rl.Vector2{0, -1}
+if rl.IsKeyDown(.DOWN)  do direction += rl.Vector2{0, 1}
+
+direction = linalg.normalize(direction) // serve fare l'import "core:math/linalg"
+vel := direction * SPEED</code></pre>
+<p>Proviamo quindi a scrivere il nostro codice:</p>
+<pre><code>package main
+
+import rl "vendor:raylib"
+import "core:math/linalg"
+
+WINDOW_WIDTH :: 1280
+WINDOW_HEIGHT :: 640
+SPEED :: 100
+
+main :: proc() {
+	rl.InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "window")
+	defer rl.CloseWindow()
+	
+	pos := rl.Vector2{100, 100}
+	dimensions := rl.Vector2{80, 50}
+	
+	rl.SetTargetFPS(60)
+	
+	for !rl.WindowShouldClose() {
+		rl.BeginDrawing()
+		rl.ClearBackground(rl.BLACK)
+		dt := rl.GetFrameTime()
+		direction := rl.Vector2{0, 0}
+		
+		if rl.IsKeyDown(.RIGHT) do direction += rl.Vector2{1, 0}
+		if rl.IsKeyDown(.LEFT)  do direction += rl.Vector2{-1, 0}
+		if rl.IsKeyDown(.UP)    do direction += rl.Vector2{0, -1}
+		if rl.IsKeyDown(.DOWN)  do direction += rl.Vector2{0, 1}
+		
+		direction = linalg.normalize(direction)
+		vel := direction * SPEED
+		pos = pos + vel * dt
+		rl.DrawRectangleV(pos, dimensions, rl.BLUE)
+		rl.EndDrawing()
+	}	
+}</code></pre>
+<p>Se avete girato questo codice, dovreste avere trovato un problema. Quando non premo un tasto, abbiamo che <em>direction</em> rimane zero quando arriva a fare la normalizzazione. Ma normalizzare vuol dire che stiamo dividendo per la lunghezza, e se la lunghezza è zero non è definita.<br>Il rettangolo dovrebbe essere scomparso. Se provate a stampare <em>pos</em> (con la funzione <em>fmt.println(pos)</em>, che abbiamo usato nell’<a href="costruire-videogiochi-da-zero-0.html">helloworld</a>) dovreste vedere <em>[NaN, NaN]</em>, dove <em>NaN</em> sta per “Not a Number”, ed è il modo che ha il programma per segnare delle quantità non definite.</p>
+<p>Ci sono più modi per ovviare a questa cosa. Uno potrebbe essere un if, dove normalizziamo solo se la direzione non è zero.</p>
+<pre><code>if direction != (rl.Vector2{0, 0}) {
+	direction = linalg.normalize(direction)
+}</code></pre>
+<blockquote>
+<p><strong>Nota:</strong> <code>!=</code> è l’operatore di disuguaglianza: <code>a != b</code> restituisce vero se <code>a</code> e <code>b</code> hanno valori diversi. L’operatore opposto è <code>==</code>, che restituisce vero se <code>a</code> e <code>b</code> hanno lo stesso valore.</p>
+</blockquote>
+<p>Odin però offre una funzione di normalizzazione che fa proprio questo. Se il vettore da normalizzare è (0, 0), restituisce (0, 0), altrimenti lo normalizza come al solito.</p>
+<p>Questa funzione è <em>normalize0</em>:</p>
+<pre><code>direction = linalg.normalize0(direction)</code></pre>
+<p>Quindi il nostro codice finale sarà:</p>
+<pre><code>package main
+
+import rl "vendor:raylib"
+import "core:math/linalg"
+
+WINDOW_WIDTH :: 1280
+WINDOW_HEIGHT :: 640
+SPEED :: 100
+
+main :: proc() {
+	rl.InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "window")
+	defer rl.CloseWindow()
+	
+	pos := rl.Vector2{100, 100}
+	dimensions := rl.Vector2{80, 50}
+	
+	rl.SetTargetFPS(60)
+	
+	for !rl.WindowShouldClose() {
+		rl.BeginDrawing()
+		rl.ClearBackground(rl.BLACK)
+		dt := rl.GetFrameTime()
+		direction := rl.Vector2{0, 0}
+		
+		if rl.IsKeyDown(.RIGHT) do direction += rl.Vector2{1, 0}
+		if rl.IsKeyDown(.LEFT)  do direction += rl.Vector2{-1, 0}
+		if rl.IsKeyDown(.UP)    do direction += rl.Vector2{0, -1}
+		if rl.IsKeyDown(.DOWN)  do direction += rl.Vector2{0, 1}
+		
+		direction = linalg.normalize0(direction)
+		vel := direction * SPEED
+		pos = pos + vel * dt
+		rl.DrawRectangleV(pos, dimensions, rl.BLUE)
+		rl.EndDrawing()
+	}	
+}</code></pre>
+<p>Con questo possiamo concludere la parte di oggi. Abbiamo messo molta carne al fuoco.</p>
+<p>Ci sono ancora un po’ di problemi da risolvere, per esempio il rettangolo che può uscire fuori dalla finestra, ma lo risolveremo in una delle prossime parti.</p>
+<p>Vi lascio intanto un po’ di esercizi, così potete fare pratica:</p>
+<blockquote>
+<p><strong>Esercizi per voi:</strong></p>
+<ul>
+<li>
+<p>aggiungere i tasti WASD oltre alle frecce per il movimento</p>
+</li>
+<li>
+<p>far andare il rettangolo più veloce tenendo premuto Shift (il tasto si chiama <code>.LEFT_SHIFT</code>)</p>
+</li>
+<li>
+<p>provare da soli a fermare il rettangolo al bordo della finestra</p>
+</li>
+</ul>
+</blockquote>
+</article>
+
+  <nav class="series-nav">
+    <a href="costruire-videogiochi-da-zero-2.html">&larr; Parte 2</a>
+    <a class="next" href="costruire-videogiochi-da-zero-4.html">Parte 4 &rarr;</a>
+  </nav>
+  <p class="post-nav"><a href="../tutorials.html" lang="en">&larr; All tutorials</a></p>
+</main>
+
+<footer class="site-foot" lang="en">
+  <p>
+    Newsletters: <a href="https://mechanapoleon.substack.com/" rel="me">Minimi Locali</a> &middot;
+    <a href="https://doorstotheunknown.substack.com/">Doors to the Unknown</a>
+  </p>
+  <p>
+    <a href="https://www.youtube.com/@minimilocali">YouTube</a> &middot;
+    <a href="https://github.com/mechanapoleon">GitHub</a> &middot;
+    <a href="../feed.xml">RSS</a>
+  </p>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le LLM risolvono la fisica teorica? Guardiamo un po' nel dettaglio &middot; Minimi Locali</title>
+<meta name="description" content="Analisi di un paper e vediamo cosa c&#x27;è sotto il fumo">
+<link rel="alternate" type="application/rss+xml" title="Minimi Locali" href="../feed.xml">
+<link rel="icon" href="../logo.svg">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+<header class="masthead site-head" lang="en">
+  <p class="site-title"><a href="../index.html"><img src="../logo-wide.png" width="1186" height="428" alt="Minimi Locali"></a></p>
+  <nav class="site-nav">
+    <a href="../index.html#writing">Writing</a>
+    <a href="../tutorials.html">Tutorials</a>
+    <a href="../contact.html">Contact</a>
+    <a href="https://www.youtube.com/@minimilocali">YouTube<span aria-hidden="true"> ↗</span></a>
+  </nav>
+</header>
+
+<main>
+<article>
+<h1>Le LLM risolvono la fisica teorica? Guardiamo un po' nel dettaglio</h1>
+<p class="subtitle">Analisi di un paper e vediamo cosa c'è sotto il fumo</p>
+<p class="post-meta">Daniele Ceravolo, <time datetime="2026-02-25">25 febbraio 2026</time></p>
+
+<p>Questo mese un po’ di fisici di alcune grandi università americane hanno pubblicato un preprint di un paper in collaborazione con OpenAI. Qui il link <a href="https://openai.com/it-IT/index/new-result-theoretical-physics/  Le">alla PR di OpenAI</a> e <a href="https://arxiv.org/abs/2602.12176">direttamente al paper</a>.</p>
+<p>Al di là della press release, poteva essere un modo interessante per valutare le capacità di frontiera di certi modelli. Ho già scritto su possibili <a href="llm-e-matematica.html">usi futuri di LLM nella matematica lo scorso anno</a>, e questo è un risultato più o meno in linea con quello che ho scritto.</p>
+<p>Non commenterò molto l’importanza del risultato fisico in sé, avendo un background in fisica ma non essendo al corrente con la ricerca in quel settore specifico. Fortunatamente la parte che ha fatto l’AI sembra essere più legata alla parte di matematica combinatoria rispetto alla fisica, per cui è comprensibile anche senza sapere in profondità certi argomenti specifici. </p>
+<h3>Una brevissima introduzione fisica</h3>
+<p>Qui siamo nell’ambito della teoria quantistica di campo, in particolare si parla di modi per calcolare alcune interazioni tra gluoni.  </p>
+<p>Al di là del significato fisico, alcuni dei problemi si traducono nel risolvere complicate espressioni matematiche, e qui ci sono varie tecniche e metodi per semplificarle.</p>
+<h3>Cosa ha fatto l’LLM</h3>
+<p>Partiamo con ordine: qual è stato il contributo delle LLM? Da quello che dicono nel paper, in tre punti diversi:</p>
+<ol>
+<li>
+<p>partendo da alcune espressioni complicate fatte a mano dagli autori, trovarne alcune semplificate;</p>
+</li>
+<li>
+<p>partendo da queste espressioni semplificate, fare una ipotesi per una regola generale per queste espressioni;</p>
+</li>
+<li>
+<p>un non ben specificato “OpenAI internal model” per dimostrare che questa regola è corretta. Non viene riportata la dimostrazione del modello, ma invece ne viene riportata una diversa fatta dagli autori.</p>
+</li>
+</ol>
+<h4>1. Dal generale al particolare, col più grosso caveat</h4>
+<p>In maniera molto suggestiva, gli autori dicono che da queste formule:</p>
+<figure><img class="paper" src="img/llm-fisica-teorica/1.png" width="1430" height="1036" alt="" loading="lazy"></figure>
+<p>l’LLM è riuscita a ricavare questa forma più concisa:</p>
+<figure><img class="paper" src="img/llm-fisica-teorica/2.png" width="1022" height="718" alt="" loading="lazy"></figure>
+<p>Queste formule sono state trovate andando in questo regime particolare:</p>
+<figure><img class="paper" src="img/llm-fisica-teorica/3.png" width="918" height="1292" alt="" loading="lazy"></figure>
+<p>Ora si arriva al nocciolo della questione: dal mio punto di vista la parte <em>interessante</em> del paper è proprio questa sezione qui, la IIA. La parte restante, cioè usare queste identità valide in questa regione per semplificare le espressioni, è qualcosa invece di sì laborioso dal punto di vista del calcolo, ma non è il guizzo di intelligenza dietro al paper.</p>
+<p>Ora è ragionevole supporre che questa parte sia fatta da umani, usando il principio che non viene detto che viene fatta da LLM da nessuna parte. Considerato quanto questo prodotto è sponsorizzato da OpenAI, penso lo avrebbero detto.</p>
+<h4>2. Dalla formula particolare a quella generale</h4>
+<p>Questa è forse la parte meno interessante. Una volta trovate le identità semplici, già ad occhio si intravede una struttura plausibile per quelle più ampie.</p>
+<h4>3. La dimostrazione formale con un modello non rilasciato di OpenAI</h4>
+<p>Non ci fanno sapere molto di questo. Da quello che dicono nella press release (non nel paper) si tratta di una versione “strutturata internamente” di GPT 5.2 che ha dimostrato la cosa in maniera forma. </p>
+<p>Non so se stanno sviluppando qualcosa che funzioni con Lean o altri prodotti, anche mi sembra strano che ci sia qualcosa di simile per la teoria quantistica dei campi. Anche se potrebbe essere: dopotutto si riduce tutto a un calcolo combinatorio una volta trovate le identità, e tecniche simili sono state già applicate per le olimpiadi della matematica da Google nel 2024. Anche qui rimando al mio articolo dello scorso anno per vedere come sono state fatte nel dettaglio.</p>
+<p>Un indizio che corrobora la mia ipotesi è che non hanno mostrato una dimostrazione data dalla LLM, ma una dimostrazione “umana” che usa invece tecniche standard.</p>
+<h2>Conclusioni</h2>
+<p>Al di là della solita spinta a esagerare quello che fanno le LLM, specie nelle press release o in lavori come questi che sono palesemente sponsorizzati, direi che i modelli si stanno dimostrando molto utili per fare fisica, e mi aspetto che verranno usati sempre di più. </p>
+<p>Anche se come dico su, la parte “umana” è probabilmente quella più interessante dietro il paper, anche potersi togliere di mezzo molto lavoro di routine, o lasciare le LLM a farlo per poi controllare il risultato il giorno dopo è parecchio utile. </p>
+</article>
+
+  <p class="post-nav"><a href="../index.html#writing" lang="en">&larr; All writing</a></p>
+</main>
+
+<footer class="site-foot" lang="en">
+  <p>
+    Newsletters: <a href="https://mechanapoleon.substack.com/" rel="me">Minimi Locali</a> &middot;
+    <a href="https://doorstotheunknown.substack.com/">Doors to the Unknown</a>
+  </p>
+  <p>
+    <a href="https://www.youtube.com/@minimilocali">YouTube</a> &middot;
+    <a href="https://github.com/mechanapoleon">GitHub</a> &middot;
+    <a href="../feed.xml">RSS</a>
+  </p>
+</footer>
+
+</body>
+</html>

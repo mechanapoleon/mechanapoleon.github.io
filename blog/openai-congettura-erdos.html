@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenAI ha smentito una congettura di Erdős &middot; Minimi Locali</title>
+<meta name="description" content="Inquadriamola nel contesto giusto, distinguendo marketing dal contenuto reale">
+<link rel="alternate" type="application/rss+xml" title="Minimi Locali" href="../feed.xml">
+<link rel="icon" href="../logo.svg">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+<header class="masthead site-head" lang="en">
+  <p class="site-title"><a href="../index.html"><img src="../logo-wide.png" width="1186" height="428" alt="Minimi Locali"></a></p>
+  <nav class="site-nav">
+    <a href="../index.html#writing">Writing</a>
+    <a href="../tutorials.html">Tutorials</a>
+    <a href="../contact.html">Contact</a>
+    <a href="https://www.youtube.com/@minimilocali">YouTube<span aria-hidden="true"> ↗</span></a>
+  </nav>
+</header>
+
+<main>
+<article>
+<h1>OpenAI ha smentito una congettura di Erdős</h1>
+<p class="subtitle">Inquadriamola nel contesto giusto, distinguendo marketing dal contenuto reale</p>
+<p class="post-meta">Daniele Ceravolo, <time datetime="2026-05-31">31 maggio 2026</time></p>
+
+<p>Qualche giorno fa OpenAI ha <a href="https://openai.com/index/model-disproves-discrete-geometry-conjecture/">annunciato</a> di aver smentito una congettura centrale sul problema delle distanze unitarie nel piano, nota come <em>“unit distance conjecture”</em>. Nello specifico, un modello interno ha trovato un controesempio che dimostra che la congettura proposta dal matematico Paul Erdős era falsa.</p>
+<p>Come sempre, questo tipo di risultati vengono macinati dal ciclo di pubblicità di questi modelli, e spesso non è ben chiaro capire quali sono i risultati buoni da quelli pompati dalle aziende, come abbiamo avuto modo di vedere in questi anni.</p>
+<p>In questo post proverò a fornire un po’ di contesto e a spiegare come va inquadrato nell’ottica del progresso di questi modelli di intelligenza artificiale, e infine farò un po’ di ipotesi su come potrebbe impattare il lavoro dei matematici.</p>
+<p>Per chi non volesse leggere oltre, penso che la parte interessante sia che questo è stato fatto in maniera autonoma da un modello generalista, e non da uno specializzato di cui <a href="llm-e-matematica.html">ho scritto anche in questo blog in passato</a>.</p>
+<h2>Chi è Erdős</h2>
+<figure><img src="img/openai-congettura-erdos/1.png" width="515" height="348" alt="" loading="lazy"><figcaption>Paul Erdős con Terence Tao all’età di 10 anni</figcaption></figure>
+<p>Per capire perché si è scelto di spendere tante risorse per i problemi di Erdős, cercherò di dare una idea del prestigio associato a questo nome.</p>
+<p>Per i matematici <em>Paul Erdős</em> è una figura che fa parte di un certo pantheon, sia per il contributo alla materia sia per un certo fascino romantico che porta con sé la figura di genio. Un’altra figura simile può essere <em>Grothendieck</em>, che anni dopo aver rivoluzionato la geometria algebrica decise di ritirarsi come un mistico in un villaggio sperduto sui Pirenei.</p>
+<figure><img src="img/openai-congettura-erdos/2.png" width="1170" height="725" alt="" loading="lazy"><figcaption>Grothendieck.  Attenti a fare troppa matematica.</figcaption></figure>
+<p>Erdős fu un matematico estremamente prolifico, che principalmente lavorava collaborando con altri matematici. Personaggio atipico, viveva come un vagabondo nelle case dei suoi collaboratori (e delle loro povere mogli che si trovavano questo strano ungherese in casa), consumando anfetamine per potere fare matematica in maniera più efficiente.</p>
+<p>Nel corso della sua vita, spesso lasciava delle congetture come sfide per essere risolte dalla comunità matematica, a volte con dei piccoli premi in denaro (spesso non riscossi, perché era più prestigioso un assegno di 10 dollari firmato da Erdős che il loro valore monetario).</p>
+<figure><img class="paper" src="img/openai-congettura-erdos/3.png" width="1196" height="552" alt="" loading="lazy"><figcaption>Un assegno di un problema di Erdős da 100 dollari, risolto da Linyuan Lu nel 2007, <a href="https://people.math.sc.edu/lu/f234.html">fonte</a></figcaption></figure>
+<p>Questi problemi lasciati da Erdős hanno la particolarità di essere piuttosto facili da enunciare, e spesso di nascondere una certa complessità di fondo. La difficoltà dei problemi di per sé è molto varia, e alcuni sono più semplici e alcuni sono più difficili.</p>
+<p>Quindi per alcuni matematici risolvere un problema di Erdős rappresenta qualcosa di piuttosto prestigioso. Può essere un segnale per dimostrare la propria bravura, e alcuni di questi problemi sono piuttosto importanti.</p>
+<p>E dato che i produttori di AI vogliono dimostrare che il loro modello è intelligente, cercano di mostrare che sanno fare le cose che più associamo all’intelligenza, quindi per loro i problemi di Erdős sono un po’ come una luce per le falene.</p>
+<h2>Perché così tanti fondi sui problemi di Erdős</h2>
+<p>Questi hanno un po’ di cose che li rendono utili:</p>
+<ul>
+<li>
+<p>sono facili da enunciare</p>
+</li>
+<li>
+<p>sono “tanti”, quindi possono essere anche un buon dataset di benchmark</p>
+</li>
+<li>
+<p>il nome di Erdős è famoso, popolarizzato da un po’ di libri per il grande pubblico (<em>L’Uomo che Amava solo i Numeri</em> di Paul Hoffman)</p>
+</li>
+</ul>
+<p>Come accennato prima, i problemi di Erdős non sono tutti ugualmente interessanti. Ci sono problemi più o meno importanti e più o meno difficili.</p>
+<p>E qui c’è l’appiglio per le grandi compagnie tech. Come dimostrare che le proprie AI sono “intelligenti” se non dimostrando una serie di problemi che hanno un certo status nel panorama matematico e il cui nome è noto anche al grande pubblico?</p>
+<p>Un po’ come altri giochi che noi associamo a intelligenza (come gli scacchi, il go ecc), oppure la vittoria delle Olimpiadi della Matematica, si scelgono dei target che possono enfatizzare i titoli, al di là dell’utilizzo pratico.</p>
+<p>Questo confluisce in una pratica che in maniera scherzosa le persone chiamano <em>benchmaxxxing</em>, ossia l’idea che scelto un certo benchmark lo si massimizza. Basta vedere come ad ogni release di un nuovo modello AI di una grossa compagnia, si veda come questo vada a battere tutti gli altri e sia fortissimo in quel benchmark specifico scelto, salvo poi essere magari inferiore quando lo si prova nella vita di tutti i giorni.</p>
+<p>In più, ci sono già stati dei problemi di Erdős che sono stati risolti da delle AI, ma rispetto a questo erano decisamente più semplici e controversi (alcuni erano stati già risolti e la loro soluzione era nei dataset, ma non erano registrati nell’archivio online che viene usato come riferimento).Notare che anche qui c’è stato un effetto di selezione: non sappiamo quante volte siano state date a queste AI i problemi di Erdős, quante possono essere le migliaia di dimostrazioni plausibili ma sbagliate, di cui questa poi ha passato selezione e scrutinio umano.<br>Vediamo solo i tentativi andati bene, quindi non sappiamo capire le capacità generali del modello.</p>
+<p>Con questo non voglio dire che i risultati che sono stati raggiunti siano vuoti, è che bisogna stare bene a distinguere la parte di marketing e comunicativa da quella delle capacità reali. Qui si vede che le capacità reali ci sono, ma i piani vengono purtroppo mischiati ed è difficile fare il lavoro di pulizia per capire quali sono le capacità reali.</p>
+<h2>Il problema che è stato risolto</h2>
+<p>Il problema che è stato risolto è uno di quelli interessanti, ed è noto come <em>Unit Distance Conjecture</em>. L’enunciato è piuttosto semplice: ci si chiede se si mettono n punti su un piano, quante sono le coppie di punti a distanza 1 tra di loro?<br>Nella congettura Erdős immaginava che una soluzione ottimale fosse al massimo dell’ordine n^(1+o(1)), e aveva usato una “griglia quadra” come esempio per un limite inferiore (la griglia quadra riscalata è dell’ordine n^(1+Ω(1/log log n))).</p>
+<figure><img class="paper" src="img/openai-congettura-erdos/4.png" width="1362" height="98" alt="" loading="lazy"><figcaption>Scrittura formale del teorema</figcaption></figure>
+<figure><img src="img/openai-congettura-erdos/5.png" width="720" height="746" alt="" loading="lazy"><figcaption>Una rappresentazione di una costruzione che diede Erdős, fatta con Mathematica</figcaption></figure>
+<h2>La soluzione data dal modello</h2>
+<p>La dimostrazione che ha dato il modello è interessante. Invece di cercare di dimostrare la congettura, ha cercato un controesempio per cui questa fosse falsa.</p>
+<p>Il controesempio che applica viene però da un’area distante della matematica rispetto a quello di chi si occupa di questi problemi, ma che è ben noto in un’altra area, ovvero la teoria algebrica dei numeri.<br>Sebbene l’idea di usare alcune di queste costruzioni per creare dei controesempi sia stata già avanzata da alcuni matematici, non si era riusciti a percorrere quella strada con successo.</p>
+<p>Leggendo i commenti del <a href="https://cdn.openai.com/pdf/74c24085-19b0-4534-9c90-465b8e29ad73/unit-distance-remarks.pdf">companion paper</a> (che dà una idea della dimostrazione e poi fa un po’ discussione) si trovano un po’ di ipotesi interessanti sul come mai questa soluzione non sia mai stata trovata prima<br>Thomas Bloom fa notare che la prova è stata risolta da una LLM per una combinazione di quattro fattori, che sono rari da capitare in un solo matematico:</p>
+<ol>
+<li>
+<p>spendere tanto tempo a pensare alla congettura della unit distance</p>
+</li>
+<li>
+<p>tentare seriamente di trovare un controesempio, senza farsi sviare dall’opinione di Erdős che la dava per vera</p>
+</li>
+<li>
+<p>credere che abbia senso generalizzare la costruzione originale del problema a campi numerici di altro tipo, e spendere abbastanza tempo a esplorare certe costruzioni</p>
+</li>
+<li>
+<p>avere abbastanza familiarità con alcune parti rilevanti della <em>class field theory</em> per capire che certe domande su alcune costruzioni di campi numerici possono essere risolte con la teoria esistente</p>
+</li>
+</ol>
+<p>Questo fa capire un punto: un matematico probabilmente non avrebbe il tempo o la pazienza di mettere lì e provare certe strade, perché sono molto distanti da quello che è il modo di pensare e ha un tempo limitato.</p>
+<h4>Un piccolo caveat sul risultato</h4>
+<p>C’è da notare che la prova data da OpenAI non è quella che ha trovato il modello, ma una sua versione “digerita”, semplificata e generalizzata da matematici umani. La dimostrazione originale era valida ma è stata poi pulita dai matematici umani.<br>Quanto sia questione di tempo prima di avere una AI che sia in grado di fare anche questa parte è da vedere, dato che spesso ci sono ritorni marginali decrescenti per questo tipo di cose.</p>
+<h2>Cosa vuol dire per la matematica del futuro</h2>
+<p>La domanda qui è un po’ più complessa, e non ha a che fare con le capacità specifiche dei modelli ma col trend generale.</p>
+<p>Partiamo dal presupposto che dire “le AI hanno tolto il lavoro ai matematici” è una affermazione piuttosto ridicola. Di fatto il lavoro dei matematici non è “provare i problemi”, ma migliorare la comprensione che ne abbiamo. Provare i teoremi spesso è un prodotto.</p>
+<p>Sebbene sia molto antica e si vada nella storia della matematica, si faceva matematica già prima della nozione di teorema, e lo sappiamo perché senza di questa non sarebbero potute svolgersi alcune civiltà molto complesse dell’antichità.</p>
+<p>Inoltre, la maggior parte del lavoro dei matematici ha zero ricadute sul mondo esterno. Il motivo per cui il dipartimento di matematica ha più fondi del dipartimento di filosofia, è che ci sono alcune aree di matematica applicate molto importanti, e in più svolgono un lavoro di insegnamento che è fondamentale per tutte quelle aree legate al mondo tecnico-scientifico.</p>
+<p>Faccio un esempio, considerando il famoso ultimo teorema di Fermat:</p>
+<blockquote>
+<p><em>non esistono interi positivi a, b, c tali che a^n + b^n = c^n per n &gt; 2</em></p>
+</blockquote>
+<p>Anche sapere la risposta non sarebbe stato utile, quello che è interessante è capire il <em><strong>perché</strong></em>, e la dimostrazione fornita da Andrew Wiles nel suo lavoro quasi decennale per rispondere a questa domanda è andata a toccare una serie di argomenti distanti tra loro e svelare idee profonde nella matematica.</p>
+<p>Quindi qui già lo vediamo: a pochi giorni l’idea che è stata applicata nella dimostrazione dall’AI di usare un certo tipo di costruzioni per trovare dei controesempi, è stata usata da altri matematici per <a href="https://arxiv.org/abs/2605.28781">smentire anche la sum-product conjecture</a>.</p>
+<figure><img class="paper" src="img/openai-congettura-erdos/6.png" width="962" height="428" alt="" loading="lazy"></figure>
+<p>Questo mostra che la dimostrazione fatta dall’LLM ha comunque contribuito ad un progresso della nostra conoscenza matematica. La formalizzazione e dimostrazione del teorema è forse meno interessante di questo. Il matematico David Bessis ha scritto <a href="https://davidbessis.substack.com/p/the-fall-of-the-theorem-economy">questo bel post</a> dove spiega bene la differenza tra i due.</p>
+<h2>Come verranno adottati questi strumenti</h2>
+<p>Per me si prospettano due strade. Da un lato mi aspetto che <a href="llm-e-matematica.html">tecniche di deep learning come quelle di cui ho parlato nei miei precedenti articoli</a>, unite allo sviluppo dei theorem prover come Lean, andranno a risolvere effettivamente dei problemi non triviali.</p>
+<p>Dall’altro mi aspetto che ci saranno altri risultati del tipo di cui sopra, in cui un modello generalista con tanto a cui pensare possa percorrere una serie di strade “ottuse” che un umano non avrebbe fatto per una questione di tempo/ampiezza di conoscenza, e questo farà sì che si scoprirà un po’ di matematica nuova.</p>
+</article>
+
+  <p class="post-nav"><a href="../index.html#writing" lang="en">&larr; All writing</a></p>
+</main>
+
+<footer class="site-foot" lang="en">
+  <p>
+    Newsletters: <a href="https://mechanapoleon.substack.com/" rel="me">Minimi Locali</a> &middot;
+    <a href="https://doorstotheunknown.substack.com/">Doors to the Unknown</a>
+  </p>
+  <p>
+    <a href="https://www.youtube.com/@minimilocali">YouTube</a> &middot;
+    <a href="https://github.com/mechanapoleon">GitHub</a> &middot;
+    <a href="../feed.xml">RSS</a>
+  </p>
+</footer>
+
+</body>
+</html>

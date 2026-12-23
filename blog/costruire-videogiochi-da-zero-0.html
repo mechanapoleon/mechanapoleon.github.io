@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Costruire videogiochi da zero #0 &middot; Minimi Locali</title>
+<meta name="description" content="Introduzione alla serie e il nostro primo programma">
+<link rel="alternate" type="application/rss+xml" title="Minimi Locali" href="../feed.xml">
+<link rel="icon" href="../logo.svg">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+<header class="masthead site-head" lang="en">
+  <p class="site-title"><a href="../index.html"><img src="../logo-wide.png" width="1186" height="428" alt="Minimi Locali"></a></p>
+  <nav class="site-nav">
+    <a href="../index.html#writing">Writing</a>
+    <a href="../tutorials.html">Tutorials</a>
+    <a href="../contact.html">Contact</a>
+    <a href="https://www.youtube.com/@minimilocali">YouTube<span aria-hidden="true"> ↗</span></a>
+  </nav>
+</header>
+
+<main>
+<article>
+<h1>Costruire videogiochi da zero #0</h1>
+<p class="subtitle">Introduzione alla serie e il nostro primo programma</p>
+<p class="post-meta">Daniele Ceravolo, <time datetime="2026-09-07">7 settembre 2026</time></p>
+
+<p>Volete creare videogiochi, ma non sapete da dove iniziare? Avete già creato giochi, ma vorreste andare oltre alle limitazioni degli engine? Sono entrambi buoni motivi per seguire questa serie.<br>In questa parte zero, spiegherò la filosofia dietro questo progetto e farò vedere le basi di un linguaggio di programmazione, Odin.<br>Se avete già delle conoscenze di programmazione, la parte su Odin può essere sfogliata. Se non le avete, fatevi assistere da una LLM.</p>
+<p>Il mio obiettivo è partire da zero e arrivare a fare un videogioco. Per evitare che il progetto diventi infinito, sceglierò un genere ben preciso di gioco, ossia un gioco investigativo in pixel art.</p>
+<p>Non ho ancora piani a lungo termine per questa serie. Il mio obiettivo è mostrare un po’ di tecniche e soluzioni che uso per i giochi che sto sviluppando, quindi si andrà in quella direzione.</p>
+<figure><img src="img/costruire-videogiochi-da-zero-0/1.jpg" width="1280" height="1095" alt="" loading="lazy"></figure>
+<h2>Perché farsi un proprio game engine</h2>
+<p>Fino allo scorso anno, pensavo che creare un videogioco da zero, ossia senza avere un engine già pronto a disposizione, come Unity, Godot o Unreal, fosse qualcosa di estremamente difficile e irrealistico.<br>Nel corso di quest’anno ho maturato una convinzione diversa, e ho deciso di scrivere questa serie per fare vedere che è possibile creare giochi, e che anzi è molto più <strong>divertente</strong> lavorare proprio da zero e capire a fondo quello che sta succedendo.</p>
+<p>Ci sono ottimi motivi per usare un engine già pronto, specie per chi non ha esperienza di programmazione. Per esempio:</p>
+<ul>
+<li>
+<p>in poche ore posso fare un personaggio che si muove e avere dei bottoni da cliccare</p>
+</li>
+<li>
+<p>ho accesso a molti tutorial</p>
+</li>
+<li>
+<p>posso fare delle cose abbastanza complicate senza avere bisogno di scrivere codice.</p>
+</li>
+</ul>
+<p>Però ci sono un bel po’ di motivi per cui si vuole costruire un motore di gioco da zero per il proprio gioco.</p>
+<ul>
+<li>
+<p>se si vuole fare una cosa non prevista dall’engine, bisogna sbatterci la testa. Ma se abbiamo scritto noi il nostro engine, sappiamo meglio come funzionano i suoi ingranaggi e possiamo capire come modificarli.</p>
+</li>
+<li>
+<p>spesso è difficile ottenere performance buone, dato che l’engine è pensato per gestire una varietà enorme di giochi diversi. Ma noi avremo bisogno solo di una piccola fetta di quelle funzioni, ed è più facile ottimizzare per quello.</p>
+</li>
+<li>
+<p>bisogna fare molto lavoro per fare sì che un gioco fatto con un engine abbia un <em>look</em> e un <em>feel</em> diversi da un altro fatto con lo stesso engine.</p>
+</li>
+<li>
+<p>molti dei grandi game engine sono inclini a pratiche di “enshittification”.</p>
+</li>
+</ul>
+<h2>Come iniziare</h2>
+<p>Durante questa serie userò Odin, un linguaggio di programmazione piuttosto recente, e Raylib, una libreria piuttosto comoda per fare giochi (non siamo totalmente “handmade”!)</p>
+<p>Bisogna fare le seguenti cose:</p>
+<ul>
+<li>
+<p>scaricare un editor di testo qualsiasi (in questo momento trovo molto comodo Zed, ma potete usare VSCode, che è molto popolare)</p>
+</li>
+<li>
+<p>scaricare Odin</p>
+</li>
+</ul>
+<p>Tutte queste cose sono molto “standard”, e per dire la verità un po’ noiose. Vi consiglio di farle con la vostra LLM di fiducia.</p>
+<h2>Ciao mondo</h2>
+<p>In questa parte mostro come fare un programmino molto semplice in Odin. Non preoccupatevi se tanti termini non tornano, con la pratica nel tempo si impara. Per approfondire c’è <a href="https://odinbook.com/">un libro di Karl Zylinski</a>, oppure l’<a href="https://odin-lang.org/docs/overview/">Overview di Odin</a>.</p>
+<p>Per avere un programma funzionante in Odin ci servono due cose. La prima è il codice sorgente, la parte che scriveremo noi, in file con estensione <code>.odin</code>. La seconda è il compilatore, un programma separato che legge quel codice e lo trasforma in un eseguibile che la macchina può far girare.<br>Noi scriveremo solo codice in Odin. Può essere che in una parte futura andremo a guardare sotto il cofano.</p>
+<p>Create una cartella per il vostro gioco.<br>Aprite l’editor, andate in quella cartella e aprite un nuovo file, che chiamerete <code>ciaomondo.odin</code>:</p>
+<pre><code>package main
+
+import "core:fmt"
+
+main :: proc() {
+	fmt.println("Ciao mondo!")
+}
+</code></pre>
+<p>Poi, dal terminale del vostro editor, scrivete:</p>
+<pre><code>odin run .
+</code></pre>
+<p>Se avete fatto tutto bene, dovreste aver visto scritto sul vostro terminale:</p>
+<pre><code>Ciao mondo!
+</code></pre>
+<p>Analizziamo il programma riga per riga.</p>
+<p>Partiamo da</p>
+<pre><code>package main
+</code></pre>
+<p>In Odin ogni file deve iniziare con una dichiarazione di quale package fa parte.<br>Il package <code>main</code> è quello che contiene il punto di partenza del programma.</p>
+<pre><code>import "core:fmt"
+</code></pre>
+<p>Odin ha una serie di librerie integrate, che servono per avere alcune funzioni base di utilità. In particolare, il package <code>"core:fmt"</code> (dove <code>fmt</code> sta per <em>formatting</em>) contiene le funzioni che si occupano dell’input output.</p>
+<pre><code>main :: proc() {
+	fmt.println("Ciao mondo!")
+}
+</code></pre>
+<p>Questa è la funzione principale su cui gira il programma. Il programma è la cosa contenuta tra le parentesi graffe.</p>
+<p><code>main</code> indica che è la funzione principale, la prima funzione tua che verrà eseguita quando avvii il programma.</p>
+<p><code>::</code></p>
+<p>In Odin <code>::</code> serve a dichiarare una <strong>costante</strong>: lega un nome a un valore deciso in fase di compilazione. Qui dice che <code>main</code> è una costante, e il suo valore è:</p>
+<p><code>proc()</code></p>
+<p><code>proc</code> sta per <em>procedure</em>. Indica che il valore di <code>main</code> è una funzione.</p>
+<pre><code>fmt.println("Ciao mondo!")
+</code></pre>
+<p><code>println</code> sta per “print line”, ossia prende la stringa di testo e la stampa nel terminale. <code>fmt</code> indica che la funzione viene dal pacchetto <code>core:fmt</code>.</p>
+<p>Complimenti, avete scritto e compilato il vostro primo programma in Odin.</p>
+<blockquote>
+<p><strong>Nota avanzata: le costanti in Odin.</strong><br>In Odin, una costante non ha un indirizzo assegnato e non occupa spazio nel programma. Al momento della compilazione, il compilatore sostituisce la costante col valore ovunque venga usata nel codice.<br>La costante come nome quindi esiste solo nel <em>compile time</em> e non al <em>runtime</em>. Non può essere usata nel codice con i puntatori, a meno che non venga istanziata in una variabile.<br>Se venite dal C, le costanti in Odin sono simili alle costanti dichiarate col <code>#define</code>, con la differenza che hanno un tipo e uno scope.</p>
+</blockquote>
+<p>Nelle prossime parti partiremo con la programmazione del gioco vero e proprio.</p>
+<p>Per altre informazioni, raccolgo qui i link messi sotto:</p>
+<ul>
+<li>
+<p><a href="https://odin-lang.org/docs/overview/">Overview di Odin</a></p>
+</li>
+<li>
+<p><a href="https://zylinski.se/posts/gamedev-for-beginners-using-odin-and-raylib-1/">Karl Zylinski, “Make games using Odin and Raylib #1: Setup + First Program”</a></p>
+</li>
+<li>
+<p><a href="https://odinbook.com/">Karl Zylinski, “Understanding the Odin Programming Language” (libro)</a></p>
+</li>
+<li>
+<p><a href="https://youtu.be/HjXBXBgfKyk">antirez, corso di C su YouTube (lezione 1)</a></p>
+</li>
+<li>
+<p><a href="https://handmadehero.org/">Handmade Hero</a></p>
+</li>
+</ul>
+</article>
+
+  <nav class="series-nav">
+    <a class="next" href="costruire-videogiochi-da-zero-1.html">Parte 1 &rarr;</a>
+  </nav>
+  <p class="post-nav"><a href="../tutorials.html" lang="en">&larr; All tutorials</a></p>
+</main>
+
+<footer class="site-foot" lang="en">
+  <p>
+    Newsletters: <a href="https://mechanapoleon.substack.com/" rel="me">Minimi Locali</a> &middot;
+    <a href="https://doorstotheunknown.substack.com/">Doors to the Unknown</a>
+  </p>
+  <p>
+    <a href="https://www.youtube.com/@minimilocali">YouTube</a> &middot;
+    <a href="https://github.com/mechanapoleon">GitHub</a> &middot;
+    <a href="../feed.xml">RSS</a>
+  </p>
+</footer>
+
+</body>
+</html>

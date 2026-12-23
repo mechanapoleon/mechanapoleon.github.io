@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Costruire videogiochi da zero #1 &middot; Minimi Locali</title>
+<meta name="description" content="Aprire una finestra di gioco con raylib">
+<link rel="alternate" type="application/rss+xml" title="Minimi Locali" href="../feed.xml">
+<link rel="icon" href="../logo.svg">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+<header class="masthead site-head" lang="en">
+  <p class="site-title"><a href="../index.html"><img src="../logo-wide.png" width="1186" height="428" alt="Minimi Locali"></a></p>
+  <nav class="site-nav">
+    <a href="../index.html#writing">Writing</a>
+    <a href="../tutorials.html">Tutorials</a>
+    <a href="../contact.html">Contact</a>
+    <a href="https://www.youtube.com/@minimilocali">YouTube<span aria-hidden="true"> ↗</span></a>
+  </nav>
+</header>
+
+<main>
+<article>
+<h1>Costruire videogiochi da zero #1</h1>
+<p class="subtitle">Aprire una finestra di gioco con raylib</p>
+<p class="post-meta">Daniele Ceravolo, <time datetime="2026-09-10">10 settembre 2026</time></p>
+
+<p>Iniziamo la serie vera e propria. Per la filosofia dietro questa serie e i suoi obiettivi, rimando al <a href="costruire-videogiochi-da-zero-0.html">capitolo 0</a>.</p>
+<p>In questo capitolo, vedremo come aprire una finestra.<br>Non preoccupatevi se andrò parecchio sul tecnico. All’atto pratico, le cose da fare sono piuttosto semplici, e potete semplicemente ricopiare il codice che scrivo ed eseguirlo sul vostro computer, per vedere che effettivamente funziona.</p>
+<p>Ho preferito però anche scrivere delle spiegazioni piuttosto lunghe per chi volesse andare nel dettaglio, o volesse capire un po’ meglio cosa sta succedendo dietro le quinte. Il consiglio è di tornare a questa lezione più avanti, quando faremo cose più complesse.</p>
+<p>Alla fine di questo capitolo, dovreste vedere una finestra nera</p>
+<figure><img src="img/costruire-videogiochi-da-zero-1/1.png" width="1456" height="898" alt="" loading="lazy"></figure>
+<h2>raylib</h2>
+<p>Per questo progetto useremo raylib.<br>raylib è un progetto open source che raccoglie una serie di funzioni utili per fare giochi, con un approccio molto minimalista al codice.</p>
+<p>Questo ci eviterà di scrivere noi a mano alcune funzioni che fanno cose piuttosto standard (per esempio, caricare una texture).</p>
+<p>Se state seguendo questi tutorial usando Odin, sappiate che raylib è già integrato come pacchetto di terze parti, quindi sarà molto facile usarlo. Se invece usate altri linguaggi, è comunque piuttosto facile usare raylib. Anche qui, usate una LLM o guardate online sbattendoci la testa.</p>
+<p>Non useremo tutte le funzionalità di raylib, e se ci viene voglia in futuro potremmo anche smettere di usarla e vedere come funzionano le cose sotto il cofano.</p>
+<h3>Una nota sull’approccio</h3>
+<p>Procederò in maniera lineare, quindi a volte vi mostrerò prima come scrivere del codice “sbagliato”, così che possiate capire meglio perché le cose si scrivono in una certa maniera.</p>
+<h3>Aprire una finestra</h3>
+<p>Nel capitolo 0, avevamo visto che un programma base in Odin si scrive così:</p>
+<pre><code>package main
+
+main :: proc() {
+	// qui vanno tutte le cose che fa il mio programma
+}
+</code></pre>
+<p>Ora apriremo una finestra col nostro programma.</p>
+<pre><code>package main
+
+import rl "vendor:raylib"
+
+main :: proc() {
+	rl.InitWindow(320, 180, "window")
+}
+</code></pre>
+<p>Analizziamo il codice riga per riga:</p>
+<pre><code>package main
+</code></pre>
+<p>Odin vuole che all’inizio del file dichiariamo di che package fa parte il nostro file. In questo caso l’ho chiamato <em>main</em>.</p>
+<pre><code>import rl "vendor:raylib"
+</code></pre>
+<p><em>import</em> vuol dire che stiamo importando qualcosa di esterno. La parola che mettiamo dopo, <em>rl</em>, è un’abbreviazione con cui nel resto del codice andremo a riferirci alla libreria specifica.</p>
+<pre><code>"vendor:raylib"
+</code></pre>
+<p>Odin usa <em>“vendor”</em> per riferirsi alle librerie di terze parti che ha integrato. Se ricordate, per la libreria di formattazione che abbiamo usato per il <em>println</em>, avevamo usato <em>“core:fmt”</em>, con <em>“core”</em> che indica invece le librerie scritte dagli sviluppatori di Odin.</p>
+<p>Arriviamo quindi alla funzione.</p>
+<pre><code>main :: proc() {
+	rl.InitWindow(320, 180, "window")
+}
+</code></pre>
+<p><em>InitWindow</em> è la funzione che si occupa di “inizializzare la finestra”. L’<em>rl</em> indica che è una funzione dentro <em>raylib</em>.<br><em>InitWindow()</em> ha tre argomenti</p>
+<ul>
+<li>
+<p>la larghezza della finestra</p>
+</li>
+<li>
+<p>l’altezza della finestra</p>
+</li>
+<li>
+<p>il nome della finestra</p>
+</li>
+</ul>
+<blockquote>
+<p>Per vedere le funzioni disponibili in raylib, puoi sfogliare il <a href="https://www.raylib.com/cheatsheet/cheatsheet.html">cheatsheet ufficiale</a>. Se vuoi puoi anche consultare il codice sorgente, essendo open source.</p>
+<p><strong>Nota avanzata:</strong> <em>InitWindow()</em> è una funzione di raylib che si appoggia a <a href="https://www.glfw.org/">GLFW</a>, una libreria che fa da tramite col sistema operativo.<br>GLFW apre la finestra, gestisce gli input (per esempio, tastiera e mouse) e chiede al sistema un contesto OpenGL agganciato alla finestra.<br>OpenGL è l’API con cui possiamo comunicare con la GPU.</p>
+</blockquote>
+<p>Adesso andate sul terminale e fate di nuovo girare il codice:</p>
+<pre><code>odin run .
+</code></pre>
+<p>Dovreste aver visto la finestra apparire in un lampo e chiudersi.</p>
+<p>Questo perché abbiamo inizializzato la finestra, e si chiude quando termina il programma. Ma il nostro programma inizializza semplicemente la finestra, e poi non ha più istruzioni quindi si chiude.</p>
+<p>Come facciamo a evitare che il programma si chiuda? Introduciamo quello che si chiama loop <em>for</em>.</p>
+<pre><code>package main
+
+import rl "vendor:raylib"
+
+main :: proc() {
+	rl.InitWindow(320, 180, "window")
+	for !rl.WindowShouldClose() {
+		rl.BeginDrawing()
+		rl.ClearBackground(rl.BLACK)
+		rl.EndDrawing()
+	}
+}
+</code></pre>
+<p>Cos’è un loop <em>for</em>? Sostanzialmente le istruzioni mostrate dentro le parentesi graffe vengono ripetute di continuo, finché la condizione <em>!rl.WindowShouldClose()</em> è rispettata.<br>Il <em>for</em> è un costrutto fondamentale nei linguaggi di programmazione in generale, per cui non mi soffermerò in dettaglio. Se volete approfondire vi rimando alla <a href="https://youtu.be/lc7aYXNl1T8?list=PLrEMgOSrS_3cFJpM2gdw8EGFyRBZOyAKY">lezione del corso di C di Salvatore Sanfilippo</a>, che va nel dettaglio su questo, e alla <a href="https://odin-lang.org/docs/overview/#for-statement">pagina di riferimento di Odin</a>.</p>
+<p>Vediamo ancora la cosa riga per riga:</p>
+<pre><code>for !rl.WindowShouldClose() {
+</code></pre>
+<p>Questo è l’inizio dell’istruzione. Quello che succede è che all’inizio del ciclo, e a ogni ciclo successivo, viene valutata la parte appena dopo il <em>for</em> che in questo caso è<br><em>!rl.WindowShouldClose()</em>. Dopo il <em>for</em> ci vuole un valore booleano, ossia un valore che può essere solo <em>true</em> o <em>false</em>. Guardiamo insieme.</p>
+<p><em>!</em> è l’operatore di negazione (<em>not</em>): inverte il valore che lo segue, quindi <em>false</em> diventa <em>true</em> e <em>true</em> diventa <em>false</em>. Poi abbiamo il <em>rl</em>, che come avevamo visto prima indica che la funzione successiva è interna a raylib, e infine <em>WindowShouldClose()</em>, che dà <em>true</em> se è stato premuto <em>Esc</em> o se è stata cliccata l’icona di chiusura della finestra.</p>
+<figure><img class="paper" src="img/costruire-videogiochi-da-zero-1/2.png" width="1456" height="494" alt="" loading="lazy"><figcaption>ricordate che potete vedere una breve descrizione delle funzioni di raylib nel cheatsheet</figcaption></figure>
+<p>Finalmente possiamo vedere cosa c’è dentro al loop, e dentro abbiamo i seguenti comandi:</p>
+<pre><code>		rl.BeginDrawing()
+		rl.ClearBackground(rl.BLACK)
+		rl.EndDrawing()
+</code></pre>
+<p>Uno alla volta (ancora, vi consiglio di guardare almeno il cheatsheet di raylib ogni volta che incontrate una funzione nuova).</p>
+<pre><code>BeginDrawing()
+</code></pre>
+<p>Se leggiamo cosa viene riportato nel commento sul cheatsheet, abbiamo:</p>
+<p><em>Setup canvas (framebuffer) to start drawing</em></p>
+<p>Un framebuffer è l’area di memoria nella quale l’immagine da mostrare sullo schermo viene composta. Quindi <em>BeginDrawing()</em> sta dicendo che inizieremo a disegnare un fotogramma e prepara il framebuffer a ricevere quei comandi di disegno. Nel passo successivo:</p>
+<pre><code>ClearBackground(rl.BLACK)
+</code></pre>
+<p><em>Set background color (framebuffer clear color)</em></p>
+<p>Adesso che abbiamo iniziato a disegnare il fotogramma, gli stiamo dicendo di colorarne il background di nero.</p>
+<pre><code>EndDrawing()
+</code></pre>
+<p><em>End canvas drawing and swap buffers (double buffering)</em></p>
+<p>La prima parte è chiara, finisce di disegnare. La seconda parte dice che fa un <em>double buffering</em>, che adesso chiarisco.<br>Per evitare che il giocatore veda un fotogramma mentre questo sta venendo costruito, si tiene visibile quello vecchio (contenuto nel <em>front buffer</em>), mentre quello nuovo (contenuto nel <em>back buffer</em>) viene disegnato. Quando il disegno è terminato, i due buffer si scambiano di ruolo: il nuovo fotogramma diventa visibile, mentre l’altro buffer viene riutilizzato per disegnare il fotogramma successivo.</p>
+<p>In questo modo vediamo che nel ciclo disegniamo a ogni turno un fotogramma nero nella nostra finestra, e lo sostituiamo a quello vecchio. Anche il fotogramma successivo sarà nero, per cui la finestra rimane nera ad ogni ciclo.</p>
+<p>Questo è un programma minimo. Ora un’ultima cosa, ossia liberare le risorse.</p>
+<pre><code>package main
+
+import rl "vendor:raylib"
+
+main :: proc() {
+	rl.InitWindow(320, 180, "window")
+	for !rl.WindowShouldClose() {
+		rl.BeginDrawing()
+		rl.ClearBackground(rl.BLACK)
+		rl.EndDrawing()
+	}
+	rl.CloseWindow()
+}
+</code></pre>
+<p>Se guardate alla fine della funzione <em>main</em>, ho aggiunto un nuovo comando, <em>CloseWindow()</em>.</p>
+<p>Dal cheatsheet di raylib</p>
+<p><em>Close window and unload OpenGL context</em></p>
+<p>Ma cosa vuol dire? La prima parte è chiara: va a chiudere la finestra. La seconda parte forse un po’ di meno.<br>Come accennavo prima in una nota avanzata, per usare la GPU, raylib ha bisogno di un contesto OpenGL, che GLFW ha creato insieme alla finestra. Il contesto è la nostra sessione di lavoro con la GPU, e contiene lo stato del rendering e le risorse che abbiamo caricato in memoria, ad esempio le texture e gli shader.</p>
+<p>È una buona pratica liberare esplicitamente le risorse che abbiamo inizializzato. In questo caso, il contesto OpenGL tiene occupata memoria sulla GPU e, facendo l’<em>unload</em>, la stiamo liberando.<br>Nota: per questo programma non è un problema perché finito il main, comunque la memoria viene liberata! Ma in futuro creeremo delle risorse mentre il gioco è ancora in esecuzione, e queste potrebbero rimanere attive se non stiamo attenti.</p>
+<p>Spesso può capitare che nel codice uno apra una cosa e poi si dimentichi di liberare la memoria. Per questo Odin ha il comodo costrutto <em>defer</em></p>
+<pre><code>package main
+
+import rl "vendor:raylib"
+
+main :: proc() {
+	rl.InitWindow(320, 180, "window")
+	defer rl.CloseWindow()
+
+	for !rl.WindowShouldClose() {
+		rl.BeginDrawing()
+		rl.ClearBackground(rl.BLACK)
+		rl.EndDrawing()
+	}
+}
+</code></pre>
+<p>Questo è equivalente al codice scritto appena prima. <em>defer</em> manda semplicemente l’istruzione al compilatore che alla fine della funzione deve mettere il comando che c’è dopo il defer, in questo caso <em>rl.CloseWindow()</em>. Così è più difficile lasciare in giro della memoria aperta!</p>
+<blockquote>
+<p><strong>Esercizio per voi:</strong> a partire dal codice di sopra, riuscireste a mettere una finestra fucsia?</p>
+</blockquote>
+<p>Nella prossima lezione, vedremo come mettere un personaggio e come muoverlo.</p>
+</article>
+
+  <nav class="series-nav">
+    <a href="costruire-videogiochi-da-zero-0.html">&larr; Parte 0</a>
+    <a class="next" href="costruire-videogiochi-da-zero-2.html">Parte 2 &rarr;</a>
+  </nav>
+  <p class="post-nav"><a href="../tutorials.html" lang="en">&larr; All tutorials</a></p>
+</main>
+
+<footer class="site-foot" lang="en">
+  <p>
+    Newsletters: <a href="https://mechanapoleon.substack.com/" rel="me">Minimi Locali</a> &middot;
+    <a href="https://doorstotheunknown.substack.com/">Doors to the Unknown</a>
+  </p>
+  <p>
+    <a href="https://www.youtube.com/@minimilocali">YouTube</a> &middot;
+    <a href="https://github.com/mechanapoleon">GitHub</a> &middot;
+    <a href="../feed.xml">RSS</a>
+  </p>
+</footer>
+
+</body>
+</html>

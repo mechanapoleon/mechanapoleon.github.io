@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Costruire videogiochi da zero #5 &middot; Minimi Locali</title>
+<meta name="description" content="Risolviamo un problema e guardiamo il formato PNG">
+<link rel="alternate" type="application/rss+xml" title="Minimi Locali" href="../feed.xml">
+<link rel="icon" href="../logo.svg">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+<header class="masthead site-head" lang="en">
+  <p class="site-title"><a href="../index.html"><img src="../logo-wide.png" width="1186" height="428" alt="Minimi Locali"></a></p>
+  <nav class="site-nav">
+    <a href="../index.html#writing">Writing</a>
+    <a href="../tutorials.html">Tutorials</a>
+    <a href="../contact.html">Contact</a>
+    <a href="https://www.youtube.com/@minimilocali">YouTube<span aria-hidden="true"> ↗</span></a>
+  </nav>
+</header>
+
+<main>
+<article>
+<h1>Costruire videogiochi da zero #5</h1>
+<p class="subtitle">Risolviamo un problema e guardiamo il formato PNG</p>
+<p class="post-meta">Daniele Ceravolo, <time datetime="2026-10-03">3 ottobre 2026</time></p>
+
+<p>La <a href="costruire-videogiochi-da-zero-4.html">scorsa parte</a> si concludeva con un problema. L’immagine non va a toccare il bordo, ma sembra fermarsi un po’ prima.</p>
+<figure><img src="img/costruire-videogiochi-da-zero-5/1.png" width="1456" height="798" alt="" loading="lazy"></figure>
+<p>Per spiegarlo, guardiamo il file PNG, qui aperto con <a href="https://pixquare.art">Pixquare</a> perché è un po’ più facile contare i pixel:</p>
+<figure><img src="img/costruire-videogiochi-da-zero-5/2.png" width="1456" height="1139" alt="" loading="lazy"></figure>
+<p>Come vediamo, ci sono molti pixel vuoti nell’asset. Quindi dovremmo toglierli quando calcoliamo le dimensioni, usando un offset.</p>
+<p>Qui se contiamo i pixel vediamo che abbiamo 5 pixel sotto, e 8 a destra, 7 a sinistra e sopra.</p>
+<p>Contare i pixel “vuoti” per ogni asset sarebbe una cosa piuttosto laboriosa. Fortunatamente ci viene in aiuto una funzione di raylib:</p>
+<pre><code>Rectangle GetImageAlphaBorder(Image image, float threshold); // Get image alpha border rectangle</code></pre>
+<p>Per capire cosa fa questa funzione, è da spiegare cosa si intende con alpha. Un PNG è un formato che a ogni pixel salva quattro numeri: le quantità di rosso, verde e blu (RGB, ossia i colori primari), e il livello di opacità, che è detto <em>alpha</em>. Questi quattro numeri sono conosciuti col nome di <em>canali</em>, e vanno da 0 a 255.</p>
+<p><em>GetImageAlphaBorder</em> creerà un rettangolo contenente tutti i pixel che hanno un canale alpha sopra il <em>threshold</em>.</p>
+<blockquote>
+<p>La variabile di input threshold per raylib è un numero da 0 a 1, con 0 = trasparente e 1 = opaco. Raylib fa una conversione del valore threshold dalla scala 0-1 a quella 0-255, per poter poi vedere quali pixel hanno il canale alpha sopra il threshold. Per esempio con un threshold di 0.5, raylib prende solo quelli con canale alpha sopra 127 (che è 0.5 * 255, con un arrotondamento per difetto).</p>
+</blockquote>
+<p>Finora per la sprite avevamo usato un dato di tipo <em>Texture</em>, ma vediamo che <em>GetImageAlphaBorder</em> richiede invece un tipo <em>Image</em> in input.<br>Vediamo la struttura dati <a href="https://pkg.odin-lang.org/vendor/raylib/#Image">image</a>:</p>
+<pre><code>Image :: struct {
+	data:    rawptr,
+	// Image raw data
+	width:   i32,
+	// Image base width
+	height:  i32,
+	// Image base height
+	mipmaps: i32,
+	// Mipmap levels, 1 by default
+	format:  PixelFormat,
+}</code></pre>
+<p>Fortunatamente ha le proprietà che ci interessavano di <em>Texture</em>, ossia <em>width</em> e <em>height</em>.</p>
+<p>Dobbiamo ora caricare l’immagine su una variabile.<br>C’è una funzione di raylib che lo fa, chiamata in maniera poco fantasiosa <em>LoadImage</em></p>
+<pre><code>Image LoadImage(const char *fileName); // Load image from file into CPU memory (RAM)</code></pre>
+<p>Vorrei che notaste una differenza già adesso tra Image e Texture e il modo in cui sono usate nel gioco, che è segnalata dal commento. <em>LoadImage</em> salva l’immagine nella RAM, mentre le Texture vengono caricate sulla VRAM, ossia la RAM della GPU.</p>
+<p>Quindi:</p>
+<pre><code>devittSprite := rl.LoadImage("assets/devitt.png")</code></pre>
+<p>Usando questa immagine, possiamo ora calcolare un rettangolo con solo i pixel visibili per gestire le collisioni.<br>Nel nostro caso i pixel sono trasparenti, per cui come threshold possiamo mettere zero.</p>
+<pre><code>devittCollisionBorder := rl.GetImageAlphaBorder(devittSprite, 0)</code></pre>
+<p>Adesso che sappiamo cosa è una struct, possiamo anche dare un’occhiata alla struttura dati di <em><a href="https://pkg.odin-lang.org/vendor/raylib/#Rectangle">Rectangle</a></em>:</p>
+<pre><code>Rectangle :: struct {
+	x:      f32,
+	// Rectangle top-left corner position x
+	y:      f32,
+	// Rectangle top-left corner position y
+	width:  f32,
+	// Rectangle width
+	height: f32,
+}</code></pre>
+<p>Quindi abbiamo che <em>devittCollisionBorder</em> ha delle informazioni molto comode al nostro caso: ci dice da che pixel della sprite di Devitt parte il rettangolo, e le sue dimensioni. Ora possiamo calcolare le dimensioni del collision box e del suo offset rispetto alla sprite, ricordando di scalarle:</p>
+<pre><code>dimensions := rl.Vector2{devittCollisionBorder.width, devittCollisionBorder.height} * SCALE
+offset := rl.Vector2{devittCollisionBorder.x, devittCollisionBorder.y} * SCALE</code></pre>
+<figure><img class="paper" src="img/costruire-videogiochi-da-zero-5/3.png" width="1456" height="1347" alt="" loading="lazy"></figure>
+<p>Adesso manca solo un ultimo pezzo: il <em>clamp</em>. Prima usavamo la posizione e dimensione dell’intero PNG per capire quando si toccava il bordo, ma adesso vogliamo che sia solo il rettangolo visibile a farlo.<br>L’inizio del rettangolo è in alto a sinistra, a <em>pos + offset</em>, e la fine è <em>pos + offset + dimensions</em>:</p>
+<pre><code>pos.x = clamp(pos.x, -offset.x, WINDOW_WIDTH - dimensions.x - offset.x)
+pos.y = clamp(pos.y, -offset.y, WINDOW_HEIGHT - dimensions.y - offset.y)</code></pre>
+<figure><img class="paper" src="img/costruire-videogiochi-da-zero-5/4.png" width="1456" height="866" alt="" loading="lazy"></figure>
+<p>Prima, avevamo che il clamp limitava la posizione a zero (immagine a sinistra). Adesso però mettiamo il clamp che limita la posizione a <em>-offset.x</em>, per tenere traccia dei pixel vuoti (immagine a destra).</p>
+<figure><img class="paper" src="img/costruire-videogiochi-da-zero-5/5.png" width="1290" height="1740" alt="" loading="lazy"></figure>
+<p>Per il lato destro, vale lo stesso ragionamento: provate a fare il calcolo a mano come esercizio.</p>
+<p>Mettiamoli nel codice:</p>
+<pre><code>package main
+
+import rl "vendor:raylib"
+import "core:math/linalg"
+
+WINDOW_WIDTH :: 1280
+WINDOW_HEIGHT :: 640
+SPEED :: 300
+SCALE :: 4
+
+main :: proc() {
+	rl.InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "window")
+	defer rl.CloseWindow()
+
+	devittSprite := rl.LoadImage("assets/devitt.png")
+	defer rl.UnloadImage(devittSprite)
+	devitt := rl.LoadTexture("assets/devitt.png")
+	defer rl.UnloadTexture(devitt)
+
+	devittCollisionBorder := rl.GetImageAlphaBorder(devittSprite, 0)
+
+	pos := rl.Vector2{100, 100}
+
+	dimensions := rl.Vector2{devittCollisionBorder.width, devittCollisionBorder.height} * SCALE
+	offset := rl.Vector2{devittCollisionBorder.x, devittCollisionBorder.y} * SCALE
+
+	rl.SetTargetFPS(60)
+
+	for !rl.WindowShouldClose() {
+		rl.BeginDrawing()
+		rl.ClearBackground(rl.BLACK)
+		dt := rl.GetFrameTime()
+		direction := rl.Vector2{0, 0}
+
+		if rl.IsKeyDown(.RIGHT) do direction += rl.Vector2{1, 0}
+		if rl.IsKeyDown(.LEFT)  do direction += rl.Vector2{-1, 0}
+		if rl.IsKeyDown(.UP)    do direction += rl.Vector2{0, -1}
+		if rl.IsKeyDown(.DOWN)  do direction += rl.Vector2{0, 1}
+
+		direction = linalg.normalize0(direction)
+		vel := direction * SPEED
+		pos = pos + vel * dt
+
+		pos.x = clamp(pos.x, -offset.x, WINDOW_WIDTH - dimensions.x - offset.x)
+		pos.y = clamp(pos.y, -offset.y, WINDOW_HEIGHT - dimensions.y - offset.y)
+
+		rl.DrawTextureEx(devitt, pos, 0, SCALE, rl.WHITE)
+		rl.EndDrawing()
+	}
+}</code></pre>
+<figure><img src="img/costruire-videogiochi-da-zero-5/6.png" width="899" height="500" alt="" loading="lazy"></figure>
+<p>Ora Devitt tocca il bordo!</p>
+<h2>Conclusioni</h2>
+<p>Questo capitolo è stato più breve. Ho preferito spezzare qui perché la prossima volta introdurremo degli argomenti un po’ diversi.</p>
+<p>Già adesso dovreste avere molti ingredienti su cui poter lavorare in maniera autonoma. Per esempio, potreste provare a usare le cose che abbiamo scritto per fare un piccolo platform. Come implementereste il salto?</p>
+<p>Con la serie noi ci muoveremo verso l’idea di fare un’avventura investigativa, per cui spiegherò più cose di quel tipo. Ma come vedete, l’andare a fondo con la comprensione vi permette di muovervi oltre i confini di quello che vi mostro.</p>
+<h2>Asset e licenze</h2>
+<ul>
+<li>
+<p>Asset grafico tratto da <em>The Last Door</em> di <a href="https://thegamekitchen.com/">The Game Kitchen</a>, distribuito con licenza <a href="https://creativecommons.org/licenses/by/3.0/">Creative Commons Attribution 3.0 Unported</a>.</p>
+</li>
+<li>
+<p><a href="https://opengameart.org/content/the-last-door-season-one-complete-assets-pack">Pacchetto originale su OpenGameArt</a></p>
+</li>
+</ul>
+</article>
+
+  <nav class="series-nav">
+    <a href="costruire-videogiochi-da-zero-4.html">&larr; Parte 4</a>
+    <a class="next" href="costruire-videogiochi-da-zero-6.html">Parte 6 &rarr;</a>
+  </nav>
+  <p class="post-nav"><a href="../tutorials.html" lang="en">&larr; All tutorials</a></p>
+</main>
+
+<footer class="site-foot" lang="en">
+  <p>
+    Newsletters: <a href="https://mechanapoleon.substack.com/" rel="me">Minimi Locali</a> &middot;
+    <a href="https://doorstotheunknown.substack.com/">Doors to the Unknown</a>
+  </p>
+  <p>
+    <a href="https://www.youtube.com/@minimilocali">YouTube</a> &middot;
+    <a href="https://github.com/mechanapoleon">GitHub</a> &middot;
+    <a href="../feed.xml">RSS</a>
+  </p>
+</footer>
+
+</body>
+</html>

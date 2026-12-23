@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Costruire videogiochi da zero #6 &middot; Minimi Locali</title>
+<meta name="description" content="Aggiungere uno sfondo e riordinare il codice">
+<link rel="alternate" type="application/rss+xml" title="Minimi Locali" href="../feed.xml">
+<link rel="icon" href="../logo.svg">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+<header class="masthead site-head" lang="en">
+  <p class="site-title"><a href="../index.html"><img src="../logo-wide.png" width="1186" height="428" alt="Minimi Locali"></a></p>
+  <nav class="site-nav">
+    <a href="../index.html#writing">Writing</a>
+    <a href="../tutorials.html">Tutorials</a>
+    <a href="../contact.html">Contact</a>
+    <a href="https://www.youtube.com/@minimilocali">YouTube<span aria-hidden="true"> ↗</span></a>
+  </nav>
+</header>
+
+<main>
+<article>
+<h1>Costruire videogiochi da zero #6</h1>
+<p class="subtitle">Aggiungere uno sfondo e riordinare il codice</p>
+<p class="post-meta">Daniele Ceravolo, <time datetime="2026-10-10">10 ottobre 2026</time></p>
+
+<p>Oggi andremo ad abbellire il nostro gioco, creando la prima scena effettiva, con Devitt che si muove nella stanza.</p>
+<p>Prima di iniziare, vorrei ringraziare Giovanni che sta lavorando ad una <a href="https://github.com/Giomamo/Costruire-videogiochi-da-zero">versione in C del codice</a> della serie.</p>
+<p>Partiamo dal codice della <a href="https://github.com/mechanapoleon/DoorsToTheUnknown/tree/main/part-05">parte 5</a>. Inoltre, troverete il codice finale di ogni puntata anche nel <a href="https://github.com/mechanapoleon/DoorsToTheUnknown">repository su GitHub</a>, con una cartella per ogni parte.</p>
+<h2>Aggiungere l’asset</h2>
+<p>Nella <a href="costruire-videogiochi-da-zero-4.html">parte 4</a> dovreste avere scaricato il <a href="https://opengameart.org/content/the-last-door-season-one-complete-assets-pack">pacchetto di asset di The Last Door da OpenGameArt</a>.</p>
+<p>Questa volta ci serve lo sfondo della sala. Nel pacchetto lo trovate qui:</p>
+<pre><code>episode1/rooms/Hall/hall-low-res.png</code></pre>
+<p>Copiatelo nella cartella <code>assets</code> e rinominatelo <code>hall.png</code>. La vostra cartella dovrebbe avere ora questa forma:</p>
+<pre><code>nome-del-progetto/
+├── assets/
+│   ├── devitt.png
+│   └── hall.png
+└── main.odin</code></pre>
+<p>Caricheremo la texture usando il già noto <code>rl.LoadTexture()</code> (ricordando di toglierla col defer), e poi la mostreremo usando <code>rl.DrawTextureV()</code> sotto <code>rl.ClearBackground(rl.BLACK)</code>, ma prima del disegno di Devitt.</p>
+<blockquote>
+<p>Cosa succede se disegnate la texture della hall prima del background? E se la mettete dopo il disegno di Devitt? Fate delle prove e vedete!</p>
+</blockquote>
+<pre><code>package main
+
+import rl "vendor:raylib"
+import "core:math/linalg"
+
+WINDOW_WIDTH :: 1280
+WINDOW_HEIGHT :: 640
+SPEED :: 300
+SCALE :: 4
+
+main :: proc() {
+	rl.InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "window")
+	defer rl.CloseWindow()
+
+	devittSprite := rl.LoadImage("assets/devitt.png")
+	defer rl.UnloadImage(devittSprite)
+	hall := rl.LoadTexture("assets/hall.png")
+	defer rl.UnloadTexture(hall)
+	devitt := rl.LoadTexture("assets/devitt.png")
+	defer rl.UnloadTexture(devitt)
+
+	devittCollisionBorder := rl.GetImageAlphaBorder(devittSprite, 0)
+
+	pos := rl.Vector2{100, 100}
+
+	dimensions := rl.Vector2{devittCollisionBorder.width, devittCollisionBorder.height} * SCALE
+	offset := rl.Vector2{devittCollisionBorder.x, devittCollisionBorder.y} * SCALE
+
+	rl.SetTargetFPS(60)
+
+	for !rl.WindowShouldClose() {
+		rl.BeginDrawing()
+		rl.ClearBackground(rl.BLACK)
+		rl.DrawTextureV(hall, {0, 0}, rl.WHITE)
+		dt := rl.GetFrameTime()
+		direction := rl.Vector2{0, 0}
+
+		if rl.IsKeyDown(.RIGHT) do direction += rl.Vector2{1, 0}
+		if rl.IsKeyDown(.LEFT)  do direction += rl.Vector2{-1, 0}
+		if rl.IsKeyDown(.UP)    do direction += rl.Vector2{0, -1}
+		if rl.IsKeyDown(.DOWN)  do direction += rl.Vector2{0, 1}
+
+		direction = linalg.normalize0(direction)
+		vel := direction * SPEED
+		pos = pos + vel * dt
+
+		pos.x = clamp(pos.x, -offset.x, WINDOW_WIDTH - dimensions.x - offset.x)
+		pos.y = clamp(pos.y, -offset.y, WINDOW_HEIGHT - dimensions.y - offset.y)
+
+		rl.DrawTextureEx(devitt, pos, 0, SCALE, rl.WHITE)
+		rl.EndDrawing()
+	}
+}</code></pre>
+<p>Eseguiamo il codice, e vediamo:</p>
+<figure><img src="img/costruire-videogiochi-da-zero-6/1.png" width="1280" height="640" alt="" loading="lazy"></figure>
+<p>Le dimensioni non sono proprio ideali.</p>
+<h3>Risolvere il problema delle dimensioni</h3>
+<p>Dobbiamo lavorare su due fronti. Da un lato, capiamo qual è la risoluzione dei nostri asset. Il PNG di Devitt di suo è 20x32 (il rettangolo senza trasparenza 8x20), mentre hall è 105x60.</p>
+<p>Useremo quelli come riferimento.<br>Dopodiché, scegliamo una risoluzione per la nostra finestra giusta.</p>
+<p>Per evitare di avere problemi con parti nere e pixel che strabordano, la cosa migliore è scegliere un multiplo intero della risoluzione.<br>Nel nostro caso, scegliamo una finestra scalata 10 volte la grandezza del PNG hall. Scaleremo anche devitt di conseguenza. Dato che vengono dallo stesso asset pack e sono stati pensati per girare insieme, le dimensioni di devitt e quelle della sala sono proporzionate.</p>
+<p>Riutilizzeremo il parametro <code>SCALE</code>, passandolo da 4 a 10.</p>
+<p>Definiamo quindi due costanti:</p>
+<pre><code>NATIVE_WINDOW_WIDTH :: 105
+NATIVE_WINDOW_HEIGHT :: 60
+</code></pre>
+<p>che saranno le dimensioni “native” della finestra di gioco. Le usiamo per definire le dimensioni effettive della finestra:</p>
+<pre><code>SCALE :: 10
+WINDOW_WIDTH :: NATIVE_WINDOW_WIDTH * SCALE
+WINDOW_HEIGHT :: NATIVE_WINDOW_HEIGHT * SCALE
+</code></pre>
+<p>Questo è un buon momento per tornare al <a href="costruire-videogiochi-da-zero-0.html">capitolo 0</a> per leggere la nota sulle costanti in Odin.</p>
+<p>Un problema che abbiamo visto nel <a href="costruire-videogiochi-da-zero-4.html">capitolo 4</a> è che la funzione <code>DrawTextureV()</code> non ha un argomento di scala. Quindi utilizzeremo invece la funzione <code>DrawTextureEx()</code> che invece lo ha.</p>
+<p>Inserendo tutto questo nel codice:</p>
+<pre><code>package main
+
+import rl "vendor:raylib"
+import "core:math/linalg"
+
+NATIVE_WINDOW_WIDTH :: 105
+NATIVE_WINDOW_HEIGHT :: 60
+SCALE :: 10
+WINDOW_WIDTH :: NATIVE_WINDOW_WIDTH * SCALE
+WINDOW_HEIGHT :: NATIVE_WINDOW_HEIGHT * SCALE
+SPEED :: 300
+
+main :: proc() {
+	rl.InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "window")
+	defer rl.CloseWindow()
+
+	devittSprite := rl.LoadImage("assets/devitt.png")
+	defer rl.UnloadImage(devittSprite)
+	hall := rl.LoadTexture("assets/hall.png")
+	defer rl.UnloadTexture(hall)
+	devitt := rl.LoadTexture("assets/devitt.png")
+	defer rl.UnloadTexture(devitt)
+
+	devittCollisionBorder := rl.GetImageAlphaBorder(devittSprite, 0)
+
+	pos := rl.Vector2{100, 100}
+
+	dimensions := rl.Vector2{devittCollisionBorder.width, devittCollisionBorder.height} * SCALE
+	offset := rl.Vector2{devittCollisionBorder.x, devittCollisionBorder.y} * SCALE
+
+	rl.SetTargetFPS(60)
+
+	for !rl.WindowShouldClose() {
+		rl.BeginDrawing()
+		rl.ClearBackground(rl.BLACK)
+		rl.DrawTextureEx(hall, {0, 0}, 0, SCALE, rl.WHITE)
+		dt := rl.GetFrameTime()
+		direction := rl.Vector2{0, 0}
+
+		if rl.IsKeyDown(.RIGHT) do direction += rl.Vector2{1, 0}
+		if rl.IsKeyDown(.LEFT)  do direction += rl.Vector2{-1, 0}
+		if rl.IsKeyDown(.UP)    do direction += rl.Vector2{0, -1}
+		if rl.IsKeyDown(.DOWN)  do direction += rl.Vector2{0, 1}
+
+		direction = linalg.normalize0(direction)
+		vel := direction * SPEED
+		pos = pos + vel * dt
+
+		pos.x = clamp(pos.x, -offset.x, WINDOW_WIDTH - dimensions.x - offset.x)
+		pos.y = clamp(pos.y, -offset.y, WINDOW_HEIGHT - dimensions.y - offset.y)
+
+		rl.DrawTextureEx(devitt, pos, 0, SCALE, rl.WHITE)
+		rl.EndDrawing()
+	}
+}
+</code></pre>
+<figure><img src="img/costruire-videogiochi-da-zero-6/2.png" width="1050" height="600" alt="" loading="lazy"></figure>
+<p>Perfetto, abbiamo una nostra prima scena.</p>
+<h3>Fissare il movimento lungo una sola direzione</h3>
+<p>Fissare il movimento lungo una unica direzione è piuttosto facile: dobbiamo <em>togliere</em> codice, invece che aggiungerlo.</p>
+<p>Dato che Devitt si muove camminando, vogliamo evitare che lo faccia verso l’alto e il basso.<br>Eliminiamo quindi le righe che cambiano la direzione verso l’alto e il basso.</p>
+<pre><code>if rl.IsKeyDown(.UP)    do direction += rl.Vector2{0, -1}
+if rl.IsKeyDown(.DOWN)  do direction += rl.Vector2{0, 1}
+</code></pre>
+<p>Una cosa a cui stare attenti è di inizializzare la posizione in maniera corretta. La posizione iniziale precedente lo metteva a mezz’aria, <code>{100, 100}</code>.<br>Una cosa che conviene fare è vedere dove posizionarlo nell’immagine originale della sala, quella a 105x60, e, una volta fatto, andare a scalare questa posizione assieme alla sala.<br>Ho scelto di metterlo all’altezza di <code>{46, 24}</code>, per cui:</p>
+<pre><code>pos := rl.Vector2{46, 24} * SCALE
+</code></pre>
+<p>Questa scelta ha il vantaggio che non dovremo andare a cambiare la posizione se scaliamo l’immagine in maniera diversa.</p>
+<p>Già che ci siamo, conviene fare lo stesso ragionamento per il parametro <em>SPEED</em> e aggiungere anche lì una dipendenza dalla scala:</p>
+<pre><code>SPEED :: 30 * SCALE</code></pre>
+<p>Alla fine avremo:</p>
+<pre><code>package main
+
+import rl "vendor:raylib"
+import "core:math/linalg"
+
+NATIVE_WINDOW_WIDTH :: 105
+NATIVE_WINDOW_HEIGHT :: 60
+SCALE :: 10
+WINDOW_WIDTH :: NATIVE_WINDOW_WIDTH * SCALE
+WINDOW_HEIGHT :: NATIVE_WINDOW_HEIGHT * SCALE
+SPEED :: 30 * SCALE
+
+main :: proc() {
+	rl.InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "window")
+	defer rl.CloseWindow()
+
+	devittSprite := rl.LoadImage("assets/devitt.png")
+	defer rl.UnloadImage(devittSprite)
+	hall := rl.LoadTexture("assets/hall.png")
+	defer rl.UnloadTexture(hall)
+	devitt := rl.LoadTexture("assets/devitt.png")
+	defer rl.UnloadTexture(devitt)
+
+	devittCollisionBorder := rl.GetImageAlphaBorder(devittSprite, 0)
+
+	pos := rl.Vector2{46, 24} * SCALE
+
+	dimensions := rl.Vector2{devittCollisionBorder.width, devittCollisionBorder.height} * SCALE
+	offset := rl.Vector2{devittCollisionBorder.x, devittCollisionBorder.y} * SCALE
+
+	rl.SetTargetFPS(60)
+
+	for !rl.WindowShouldClose() {
+		rl.BeginDrawing()
+		rl.ClearBackground(rl.BLACK)
+		rl.DrawTextureEx(hall, {0, 0}, 0, SCALE, rl.WHITE)
+		dt := rl.GetFrameTime()
+		direction := rl.Vector2{0, 0}
+
+		if rl.IsKeyDown(.RIGHT) do direction += rl.Vector2{1, 0}
+		if rl.IsKeyDown(.LEFT)  do direction += rl.Vector2{-1, 0}
+
+		direction = linalg.normalize0(direction)
+		vel := direction * SPEED
+		pos = pos + vel * dt
+
+		pos.x = clamp(pos.x, -offset.x, WINDOW_WIDTH - dimensions.x - offset.x)
+		pos.y = clamp(pos.y, -offset.y, WINDOW_HEIGHT - dimensions.y - offset.y)
+
+		rl.DrawTextureEx(devitt, pos, 0, SCALE, rl.WHITE)
+		rl.EndDrawing()
+	}
+}</code></pre>
+<h2>Pulizia</h2>
+<p>Il codice che abbiamo ora funziona, ma dato che abbiamo aggiunto un po’ di feature e corretto un po’ di cose, non è scritto nella maniera più comprensibile.</p>
+<p>Questa evoluzione verso il disordine è qualcosa di normale quando si lavora ad un progetto nuovo. Questo perché parte della costruzione è anche esplorazione: è praticamente impossibile sapere prima di farlo quali sono i problemi da risolvere, e ci si scontra con parecchi <em>unknowns</em>.</p>
+<p>Una parte della differenza tra un programmatore esperto e uno novizio è quanto a lungo questo riesce a vedere ed evitare passi falsi, creando quella <em>saggezza</em> che permette di perdere meno tempo.<br>Un bug evitato oggi, sono ore in meno di lavoro nel futuro.</p>
+<p>Ogni tanto conviene sistemare il codice prediligendo la chiarezza concettuale.</p>
+<p>Facciamo un piccolo esempio:</p>
+<pre><code>pos.y = clamp(pos.y, -offset.y, WINDOW_HEIGHT - dimensions.y - offset.y)</code></pre>
+<p>Questa riga ci serviva per bloccare il movimento sull’asse y, ma non c’è bisogno adesso che non abbiamo più un comando per fare muovere il giocatore sulla linea verticale.</p>
+<p>Possiamo quindi rimuoverla.</p>
+<p>Se l’avessimo lasciata lì dov’era, un programmatore diverso da noi (o anche noi stessi a distanza di sei mesi) potrebbe pensare che quella riga ci protegga da una condizione che può verificarsi.<br>Ma dato che questa condizione non può accadere, è meglio toglierla per diminuire il carico mentale.</p>
+<h2>Conclusioni</h2>
+<p>Per adesso abbiamo una prima scena visivamente soddisfacente. Il gioco sta iniziando a prendere forma.</p>
+<p>Nei prossimi capitoli vedremo come animare Devitt invece di farlo scivolare sul pavimento e come interagire con gli oggetti.</p>
+<h2>Asset e licenze</h2>
+<ul>
+<li>
+<p>Asset grafico tratto da <em>The Last Door</em> di <a href="https://thegamekitchen.com/">The Game Kitchen</a>, distribuito con licenza <a href="https://creativecommons.org/licenses/by/3.0/">Creative Commons Attribution 3.0 Unported</a>.</p>
+</li>
+<li>
+<p><a href="https://opengameart.org/content/the-last-door-season-one-complete-assets-pack">Pacchetto originale su OpenGameArt</a></p>
+</li>
+</ul>
+</article>
+
+  <nav class="series-nav">
+    <a href="costruire-videogiochi-da-zero-5.html">&larr; Parte 5</a>
+    <a class="next" href="costruire-videogiochi-da-zero-7.html">Parte 7 &rarr;</a>
+  </nav>
+  <p class="post-nav"><a href="../tutorials.html" lang="en">&larr; All tutorials</a></p>
+</main>
+
+<footer class="site-foot" lang="en">
+  <p>
+    Newsletters: <a href="https://mechanapoleon.substack.com/" rel="me">Minimi Locali</a> &middot;
+    <a href="https://doorstotheunknown.substack.com/">Doors to the Unknown</a>
+  </p>
+  <p>
+    <a href="https://www.youtube.com/@minimilocali">YouTube</a> &middot;
+    <a href="https://github.com/mechanapoleon">GitHub</a> &middot;
+    <a href="../feed.xml">RSS</a>
+  </p>
+</footer>
+
+</body>
+</html>

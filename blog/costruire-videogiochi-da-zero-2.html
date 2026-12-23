@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Costruire videogiochi da zero #2 &middot; Minimi Locali</title>
+<meta name="description" content="FPS, tipi dati, disegnare un rettangolo e muoverlo">
+<link rel="alternate" type="application/rss+xml" title="Minimi Locali" href="../feed.xml">
+<link rel="icon" href="../logo.svg">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+<header class="masthead site-head" lang="en">
+  <p class="site-title"><a href="../index.html"><img src="../logo-wide.png" width="1186" height="428" alt="Minimi Locali"></a></p>
+  <nav class="site-nav">
+    <a href="../index.html#writing">Writing</a>
+    <a href="../tutorials.html">Tutorials</a>
+    <a href="../contact.html">Contact</a>
+    <a href="https://www.youtube.com/@minimilocali">YouTube<span aria-hidden="true"> ↗</span></a>
+  </nav>
+</header>
+
+<main>
+<article>
+<h1>Costruire videogiochi da zero #2</h1>
+<p class="subtitle">FPS, tipi dati, disegnare un rettangolo e muoverlo</p>
+<p class="post-meta">Daniele Ceravolo, <time datetime="2026-09-14">14 settembre 2026</time></p>
+
+<p>In questo capitolo disegneremo un rettangolo sullo schermo e lo metteremo in movimento.</p>
+<p>Per farlo, introdurremo gli FPS, le costanti e le variabili.<br>Infine useremo questi concetti per disegnare un rettangolo e farlo muovere a velocità costante in una direzione.</p>
+<p>Iniziamo dal codice scritto nel <a href="costruire-videogiochi-da-zero-1.html">capitolo 1</a>:</p>
+<pre><code>package main
+
+import rl "vendor:raylib"
+
+main :: proc() {
+	rl.InitWindow(320, 180, "window")
+	defer rl.CloseWindow()
+	
+	for !rl.WindowShouldClose() {
+		rl.BeginDrawing()
+		rl.ClearBackground(rl.BLACK)
+		rl.EndDrawing()
+	}
+}
+</code></pre>
+<h2>FPS</h2>
+<p>Prima di andare avanti, conviene parlare di FPS.</p>
+<pre><code>package main
+
+import rl "vendor:raylib"
+
+main :: proc() {
+	rl.InitWindow(320, 180, "window")
+	defer rl.CloseWindow()
+	
+	rl.SetTargetFPS(60)
+	
+	for !rl.WindowShouldClose() {
+		rl.BeginDrawing()
+		rl.ClearBackground(rl.BLACK)
+		rl.EndDrawing()
+	}
+}
+</code></pre>
+<p>Ho aggiunto la riga di codice:</p>
+<pre><code>	rl.SetTargetFPS(60)
+</code></pre>
+<p>Questo limita l’esecuzione a circa 60 frame al secondo.</p>
+<p>FPS è l’acronimo di <em>frames per second</em> e indica quanti frame vengono disegnati in un secondo.<br>Se non specifichiamo gli FPS, possono succedere varie cose:</p>
+<ul>
+<li>
+<p>il gioco girerà a FPS diversi a seconda della macchina</p>
+</li>
+<li>
+<p>il gioco tenderà a usare più FPS possibili, andando a usare più risorse</p>
+</li>
+</ul>
+<h2>Dimensioni della finestra e costanti</h2>
+<p>Introduciamo il concetto di costante.<br>Ci sono varie quantità nel gioco che vogliamo fissare e che non vogliamo vengano cambiate durante l’esecuzione.<br>Un modo per farlo è definire quindi delle costanti, ossia dei valori che vogliamo stabilire una volta e riutilizzare all’interno del codice.</p>
+<p>Mostro nel codice qui sotto un esempio di uso di costanti:</p>
+<pre><code>package main
+
+import rl "vendor:raylib"
+
+WINDOW_WIDTH :: 1280
+WINDOW_HEIGHT :: 640
+
+main :: proc() {
+	rl.InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "window")
+	defer rl.CloseWindow()
+
+	rl.SetTargetFPS(60)
+
+	for !rl.WindowShouldClose() {
+		rl.BeginDrawing()
+		rl.ClearBackground(rl.BLACK)
+		rl.EndDrawing()
+	}
+}
+</code></pre>
+<p>Come vedete ho aggiunto</p>
+<pre><code>WINDOW_WIDTH :: 1280
+WINDOW_HEIGHT :: 640</code></pre>
+<p>E li ho sostituiti ai numeri in <em>InitWindow()</em>. Questa cosa in questo momento vi può sembrare inutile, ma in programmi più grandi e complessi diventerà chiaro perché è buona pratica fare questa cosa.</p>
+<p>Le costanti in Odin vengono dichiarate con <em>::</em>.</p>
+<p>Ho cambiato l’aspect ratio della finestra, da 320x180 a 1280x640, perché è più comoda per quello che andremo a fare.</p>
+<p>Nel <a href="costruire-videogiochi-da-zero-0.html">capitolo 0</a> vado un po’ più nel dettaglio sulle costanti in Odin.</p>
+<h2>Le variabili</h2>
+<p>Finora, abbiamo inserito direttamente numeri nel nostro codice, ma spesso vogliamo tenere traccia di un certo valore che cambia nel tempo.<br>Per esempio, se vogliamo scegliere la posizione del nostro giocatore, vogliamo che questa venga aggiornata.</p>
+<h3>I tipi di dato</h3>
+<p>Quando vogliamo usare una variabile, questa va dichiarata. Una dichiarazione consiste nello scrivere una cosa come la seguente:</p>
+<pre><code>x : int</code></pre>
+<p>qui stiamo dicendo alla macchina che la variabile x deve avere associato un numero intero.</p>
+<p>Per cui dopo posso assegnare il valore alla variabile, per esempio 2:</p>
+<pre><code>x = 2</code></pre>
+<p>A differenza delle costanti, il valore di <em>x</em> potrà essere cambiato durante l’esecuzione del programma.</p>
+<blockquote>
+<p><strong>Nota:</strong> in Odin, viene assegnato 0 ad una variabile priva di una inizializzazione esplicita. In altri linguaggi, come il C, una variabile locale non inizializzata contiene un valore indeterminato: a bassi livelli può corrispondere al valore già presente nell’indirizzo di memoria utilizzato, anche se questo comportamento non è garantito dal linguaggio.</p>
+</blockquote>
+<p>Gli <em>int</em> però sono interi: la macchina mi darà errore se assegno invece:</p>
+<pre><code>x = 1.5</code></pre>
+<p>perché è un numero con la virgola.</p>
+<p>Su Odin è possibile assegnare una variabile al momento della dichiarazione, usando il seguente costrutto:</p>
+<pre><code>x : int = 2</code></pre>
+<p>Nota: su Odin non è necessario specificare il tipo dati quando si dichiara con l’assegnazione, la macchina può dedurlo.</p>
+<pre><code>x := 2 // Il compilatore capisce che x è un valore di tipo int. Questa espressione è equivalente a quella precedente</code></pre>
+<p>Fate attenzione: perché questo può essere causa di comportamenti indesiderati se la macchina assegna implicitamente un tipo dati diverso da quello che volevamo! Per cui essere dei pignolazzi e scriverlo in maniera esplicita può aiutare.</p>
+<p>Non parlerò molto dei tipi dati in Odin. Molti dei tipi numerici fondamentali di Odin sono simili a quelli di C.<br>Per una introduzione migliore a questi, rimando a un qualsiasi libro di programmazione o anche al <a href="https://www.youtube.com/playlist?list=PLrEMgOSrS_3cFJpM2gdw8EGFyRBZOyAKY">corso di C di Salvatore Sanfilippo</a>.</p>
+<h2>Disegnare con raylib</h2>
+<p>Ora useremo la funzione di raylib <em>DrawRectangleV</em>. Come dice il nome, questa disegna un rettangolo nel frame corrente.<br>Leggiamo sul cheatsheet:</p>
+<p><em>void DrawRectangleV(Vector2 position, Vector2 size, Color color); // Draw a color-filled rectangle (Vector version)</em></p>
+<blockquote>
+<p><strong>Nota:</strong> questa struttura è dovuta al fatto che raylib è scritto in C, in Odin la sintassi è “nome_variabile: tipo_dati”</p>
+</blockquote>
+<p>Vediamo che gli argomenti di una funzione, nella definizione, sono definiti da:</p>
+<pre><code>tipo_dati nome_variabile</code></pre>
+<p>Nel nostro caso:</p>
+<pre><code>Vector2 position
+Vector2 size
+Color color</code></pre>
+<p><em>Vector2</em> ci dice che gli argomenti position e size dovranno essere composti da due numeri.<br>Ha senso, perché la posizione in due dimensioni è specificata da due coordinate, così come la grandezza di un rettangolo in due dimensioni è specificata da altezza e larghezza.<br><em>Color</em> invece è un tipo dati che contiene quattro numeri interi tra 0 e 255. Questi numeri corrispondono al valore che hanno i 3 colori primari nel nostro colore (rosso, verde, blu) con un quarto numero, chiamato alpha, che ci dice invece la trasparenza.</p>
+<p>Questi sono tipi dati specifici di raylib, per cui per chiamarli nel nostro codice in Odin dovremmo scrivere <em>rl.Vector2</em> e <em>rl.Color</em>.</p>
+<p>Quindi inseriamo il rettangolo:</p>
+<pre><code>package main
+
+import rl "vendor:raylib"
+
+WINDOW_WIDTH :: 1280
+WINDOW_HEIGHT :: 640
+
+main :: proc() {
+	rl.InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "window")
+	defer rl.CloseWindow()
+
+	pos := rl.Vector2{100, 100}
+	dimensions := rl.Vector2{80, 50}
+
+	rl.SetTargetFPS(60)
+
+	for !rl.WindowShouldClose() {
+		rl.BeginDrawing()
+		rl.ClearBackground(rl.BLACK)
+		rl.DrawRectangleV(pos, dimensions, rl.BLUE)
+		rl.EndDrawing()
+	}
+}</code></pre>
+<p>Guardiamo le righe che abbiamo aggiunto:</p>
+<pre><code>	pos := rl.Vector2{100, 100}</code></pre>
+<p>Qui abbiamo inizializzato <em>pos</em>, la posizione, dandogli un valore. Dato che gli abbiamo dato un valore del tipo <em>Vector2</em>, abbiamo che il compilatore ha assegnato in maniera implicita il tipo <em>Vector2</em> a pos.<br>Un modo equivalente:</p>
+<pre><code>	pos : rl.Vector2 = rl.Vector2{100, 100}</code></pre>
+<p>{100, 100} vuol dire che il rettangolo parte dalle coordinate (100, 100). Nota che il punto (0, 0) è l’angolo in alto a sinistra. Aumentare la prima coordinata lo sposta più a destra, mentre aumentare la seconda più in basso.</p>
+<pre><code>	dimensions := rl.Vector2{80, 50}</code></pre>
+<p>Qui valgono gli stessi discorsi di prima. Però i valori (80, 50) corrispondono a larghezza e altezza del rettangolo che disegneremo.<br></p>
+<p>Questo è quello che dovreste vedere:</p>
+<figure><img src="img/costruire-videogiochi-da-zero-2/1.png" width="1456" height="764" alt="" loading="lazy"></figure>
+<h2>Il movimento</h2>
+<p>Per dare l’idea di movimento, dobbiamo cambiare la posizione da un frame al successivo.<br>Quindi la cosa che dovremmo fare sarà cambiare il vettore posizione ad ogni frame.<br>Inizieremo con un moto rettilineo uniforme. Sarà un po’ un ripasso di fisica delle superiori, se vi annoiate, provate semplicemente a saltare la spiegazione e implementare da voi il moto.</p>
+<p>La posizione al tempo t è calcolata con</p>
+<p><em>posizione = posizione iniziale + velocità × tempo</em></p>
+<p>I computer però sono oggetti che ragionano per intervalli di tempo discreto. Per cui dobbiamo trovare una formula che vada bene per noi.</p>
+<p>Consideriamo la posizione in un certo frame. Possiamo calcolare quella al frame successivo con</p>
+<pre><code>pos = pos + vel * dt</code></pre>
+<p>Una nota su questa espressione:</p>
+<p>L’uguaglianza nella programmazione è diversa dall’uguaglianza matematica. In questo caso, quello che stiamo dicendo non è che l’elemento a destra e quello a sinistra sono uguali. Stiamo invece dicendo di assegnare un nuovo valore a pos, che è fatto dal valore vecchio più il contributo di velocità.</p>
+<p>Gli informatici in genere scrivono questa cosa come:</p>
+<pre><code>pos += vel * dt</code></pre>
+<p>che è un modo equivalente per scrivere l’espressione su.</p>
+<p>Un problema che c’è è specificare qual è il <em>dt</em>. Il <em>dt</em> naturale per noi è la durata di un frame.<br>Qui ci viene in aiuto raylib, che ci offre una funzione che ci dà proprio quello:</p>
+<pre><code>rl.GetFrameTime()</code></pre>
+<p>Che useremo per il nostro <em>dt</em>. <em>GetFrameTime()</em> restituisce in secondi la durata dell’ultimo frame.</p>
+<p>Quindi, il codice che avremo sarà questo:</p>
+<pre><code>package main
+
+import rl "vendor:raylib"
+
+WINDOW_WIDTH :: 1280
+WINDOW_HEIGHT :: 640
+
+main :: proc() {
+	rl.InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "window")
+	defer rl.CloseWindow()
+
+	pos := rl.Vector2{100, 100}
+	vel := rl.Vector2{100, 0}
+	dimensions := rl.Vector2{80, 50}
+
+	rl.SetTargetFPS(60)
+
+	for !rl.WindowShouldClose() {
+		rl.BeginDrawing()
+		rl.ClearBackground(rl.BLACK)
+		dt := rl.GetFrameTime()
+		pos = pos + vel * dt
+		rl.DrawRectangleV(pos, dimensions, rl.BLUE)
+		rl.EndDrawing()
+	}
+}</code></pre>
+<p>Vediamo le nuove righe di codice:</p>
+<pre><code>	vel := rl.Vector2{100, 0}</code></pre>
+<p>Questo è un vettore che rappresenta la velocità. Il significato è più chiaro quando lo vediamo usato nel loop:</p>
+<pre><code>		pos = pos + vel * dt</code></pre>
+<p>Dato che <em>dt</em> è un tempo espresso in secondi, il nostro vettore <em>vel</em> specifica che ci muoveremo di 100 pixel in un secondo.</p>
+<p>Per come abbiamo scritto il codice, dovreste vedere il rettangolo arrivare al bordo destro della finestra e poi sparire uscendone fuori.</p>
+<p>Questo capitolo è pieno di concetti ed è già molto denso. Il mio consiglio è giocare un po’ con i parametri per vedere se riuscite a cambiare il comportamento sullo schermo del vostro rettangolo.</p>
+</article>
+
+  <nav class="series-nav">
+    <a href="costruire-videogiochi-da-zero-1.html">&larr; Parte 1</a>
+    <a class="next" href="costruire-videogiochi-da-zero-3.html">Parte 3 &rarr;</a>
+  </nav>
+  <p class="post-nav"><a href="../tutorials.html" lang="en">&larr; All tutorials</a></p>
+</main>
+
+<footer class="site-foot" lang="en">
+  <p>
+    Newsletters: <a href="https://mechanapoleon.substack.com/" rel="me">Minimi Locali</a> &middot;
+    <a href="https://doorstotheunknown.substack.com/">Doors to the Unknown</a>
+  </p>
+  <p>
+    <a href="https://www.youtube.com/@minimilocali">YouTube</a> &middot;
+    <a href="https://github.com/mechanapoleon">GitHub</a> &middot;
+    <a href="../feed.xml">RSS</a>
+  </p>
+</footer>
+
+</body>
+</html>

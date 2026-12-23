@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Costruire videogiochi da zero #9 &middot; Minimi Locali</title>
+<meta name="description" content="Le funzioni, i colori delle immagini e i cicli for">
+<link rel="alternate" type="application/rss+xml" title="Minimi Locali" href="../feed.xml">
+<link rel="icon" href="../logo.svg">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+<header class="masthead site-head" lang="en">
+  <p class="site-title"><a href="../index.html"><img src="../logo-wide.png" width="1186" height="428" alt="Minimi Locali"></a></p>
+  <nav class="site-nav">
+    <a href="../index.html#writing">Writing</a>
+    <a href="../tutorials.html">Tutorials</a>
+    <a href="../contact.html">Contact</a>
+    <a href="https://www.youtube.com/@minimilocali">YouTube<span aria-hidden="true"> ↗</span></a>
+  </nav>
+</header>
+
+<main>
+<article>
+<h1>Costruire videogiochi da zero #9</h1>
+<p class="subtitle">Le funzioni, i colori delle immagini e i cicli for</p>
+<p class="post-meta">Daniele Ceravolo, <time datetime="2026-10-31">31 ottobre 2026</time></p>
+
+<p>La scorsa volta abbiamo introdotto le interazioni. In questa parte voglio creare un effetto visivo che trasforma gli asset da colorati a grigi, da usare in futuro per il menù di pausa.</p>
+<p>Per farlo, costruiremo una funzione che andrà a cambiare i valori dei colori dei nostri asset per farli diventare grigi. Questo ci permetterà di introdurre le funzioni, vedere più approfonditamente le immagini e i colori, i cicli <code>for</code> e un po’ di altre cose.</p>
+<p>Partiamo dal codice della <a href="costruire-videogiochi-da-zero-8.html">parte 8</a>. Come sempre, trovate il codice anche su <a href="https://github.com/mechanapoleon/DoorsToTheUnknown/tree/main/part-08">GitHub</a>.</p>
+<h2>Introdurre le funzioni</h2>
+<p>Dato che vogliamo fare questa trasformazione in scala di grigi a più immagini nel nostro gioco, conviene <em>astrarre</em> questa operazione in una <em>funzione</em>, in modo da poterla applicare al gioco senza andare a ripeterla.</p>
+<p>Finora abbiamo messo tutte le operazioni che vengono eseguite nel gioco nella funzione <code>main</code>. La <code>main</code> è una funzione speciale nel senso che sarà quella eseguita per prima dal programma. Dentro la nostra <code>main</code> però potremmo <em>chiamare</em> altre funzioni. Detto in maniera grossolana, una funzione è un oggetto che riceve degli input e fornisce degli output. Abbiamo già visto delle funzioni durante questa serie, ossia quelle di raylib e quelle del pacchetto <code>linalg</code>.</p>
+<blockquote>
+<p>Data la flessibilità che hanno i linguaggi di programmazione, questo non sarà sempre vero. Potremmo avere delle funzioni senza input, per esempio la funzione <code>rl.GetFrameTime()</code>, o funzioni che non hanno un output ma che fanno qualcosa come <code>rl.ClearBackground(rl.BLACK)</code> e potrebbero esserci delle funzioni che non hanno né input né output come <code>rl.BeginDrawing()</code>.</p>
+</blockquote>
+<p>Le funzioni vanno definite fuori dalla funzione <code>main</code>.</p>
+<p>Per illustrare la sintassi delle funzioni in Odin scriverò la seguente funzione, che somma due numeri interi:</p>
+<pre><code>mySum :: proc(a: int, b: int) -&gt; int {
+    result := a + b
+    return result
+}</code></pre>
+<p>Quindi:</p>
+<ul>
+<li>
+<p>nome della funzione, nel nostro caso <code>mySum</code></p>
+</li>
+<li>
+<p>i <code>::</code>, che se ricordate dalla <a href="costruire-videogiochi-da-zero-0.html">parte 0</a> indicano una costante</p>
+</li>
+<li>
+<p><code>proc</code> che sta per <em>procedure</em>, indica che <code>mySum</code> è una funzione</p>
+</li>
+<li>
+<p>dentro le parentesi tonde dopo <code>proc</code>, ci sono gli argomenti. Va dichiarato il nome di questi e il tipo (nel nostro caso due interi)</p>
+</li>
+<li>
+<p><code>-&gt; int</code> indica il tipo di output, nel nostro caso sarà un numero intero</p>
+</li>
+<li>
+<p>il corpo (<em>body</em>) della funzione sarà nelle parentesi graffe. Qui si svolgeranno le operazioni</p>
+</li>
+<li>
+<p><code>return</code> sarà seguito da quello che vogliamo che sia l’output, e chiuderà la funzione</p>
+</li>
+</ul>
+<p>Quando vorremo chiamare la funzione nel codice <code>main</code>, dovremo fare:</p>
+<pre><code>package main
+
+import "core:fmt"
+
+mySum :: proc(a: int, b: int) -&gt; int {
+    result := a + b
+    return result
+}
+
+main :: proc() {
+    firstNumber : int = 2
+    secondNumber : int = 3
+    sum := mySum(firstNumber, secondNumber)
+    fmt.println("2 + 3 =", sum)
+}</code></pre>
+<p>Se eseguite questo programma, dovreste vedere <code>2 + 3 = 5</code> come risultato nel vostro terminale (per vedere come funzionano i print vi rimando alla <a href="costruire-videogiochi-da-zero-0.html">parte 0</a>). Notate che non serve che la variabile in input abbia lo stesso nome dell’argomento della funzione. <code>a</code> e <code>b</code> sono infatti delle <em>dummy variables</em>, ossia delle variabili che fungono da segnaposto per i valori che verranno poi immessi.</p>
+<blockquote>
+<p>Provate a vedere cosa succede se mettete in input una variabile come <code>x : f32 = 2.5</code> o un altro tipo, e gli errori o i problemi che vi saltano fuori.</p>
+</blockquote>
+<p>Una cosa importante da ricordare è che le variabili definite all’interno di una funzione (nel caso della funzione <code>mySum</code> la variabile <code>result</code>, che è inizializzata lì) non possono essere usate fuori dalla funzione. Il termine che si usa per dire dove è ben definita una variabile è lo <em>scope della variabile</em>.</p>
+<h2>Desaturazione</h2>
+<p>Ci sono vari modi di mostrare gli asset in una scala di grigi. Quello che faremo adesso non è il più “conveniente” da un punto di vista di efficienza, ma può essere utile per introdurre un po’ di concetti.</p>
+<blockquote>
+<p><strong>Shaders.</strong> Il modo più efficiente su hardware moderno di fare questa cosa è tramite gli <em>shaders</em>, che vanno a sfruttare direttamente la GPU, e che vedremo in una parte futura.</p>
+</blockquote>
+<p>Farò una correzione alla <a href="costruire-videogiochi-da-zero-5.html">parte 5</a> dove dicevo che i PNG hanno 4 canali (rosso, verde, blu e opacità). Un PNG può anche essere fatto dai soli 3 canali dei colori e non avere quello dell’opacità. Questo è il caso di <code>hall.png</code>, che è uno degli asset su cui faremo la nostra trasformazione.</p>
+<h3>Excursus sui colori</h3>
+<p>Possiamo fare tutti i colori a partire dai colori primari. Il nero si ha quando non si ha nessun colore, mentre il bianco lo avremo quando ci sarà una sovrapposizione di tutti i colori. Quindi:</p>
+<ul>
+<li>
+<p>bianco: (rosso = 255, verde = 255, blu = 255)</p>
+</li>
+<li>
+<p>nero: (rosso = 0, verde = 0, blu = 0)</p>
+</li>
+</ul>
+<blockquote>
+<p>Il 255 come massimo valore della variabile è dovuto al fatto che per i colori si usa una rappresentazione di un intero positivo a 1 byte, vale a dire una serie di 8 valori che sono 0 e 1. Questo vuol dire che possiamo rappresentare un numero intero positivo come una sequenza di otto 0 e 1. Il modo in cui si fa si chiama “rappresentazione dei numeri binari”, che è sostanzialmente l’equivalente di quello che facciamo tutti i giorni con i numeri in rappresentazione decimale, solo che ogni cifra vale una potenza di 2, invece che una potenza di 10.</p>
+<p>Questo aspetto in sé non è complicato, ma se è la prima volta che lo si vede bisogna farci un po’ di abitudine. In questo caso comunque, con 8 bit possiamo rappresentare al massimo 2^8 numeri, quindi 256, cioè i valori da 0 a 255.</p>
+<p>Sul perché si usa una rappresentazione a 8 bit invece di un’altra per gli interi è più una questione storica o di hardware, in passato c’era anche dell’hardware che girava per esempio a 7 bit o a 5 bit.</p>
+</blockquote>
+<p>Come fare i grigi? Per i grigi dovremmo avere una sovrapposizione uguale dei vari colori, ma cambiarne l’intensità. Per cui dovremo avere lo stesso numero per tutti i canali RGB. Un colore grigio avrà i canali quindi della forma (rosso = x, verde = x, blu = x), con x un numero compreso tra 0 e 255, dove 0 è nero e 255 è bianco.</p>
+<p>Quindi per capire qual è il grigio da associare a un pixel, cerchiamo di capire quanto è “luminoso”. Faremo la media dei tre valori sui canali:</p>
+<p><code>luminosità = (rosso + verde + blu) / 3</code></p>
+<p>Una volta trovato quanto è luminoso, possiamo sostituire il grigio corrispondente al colore del pixel.</p>
+<h2>Cambiare i colori di un’immagine</h2>
+<p>Dobbiamo prendere i colori dai nostri asset, come <code>hall.png</code> o <code>devitt.png</code>.</p>
+<p><code>hall.png</code> è in formato RGB, con 3 byte per pixel (i tre colori), mentre <code>devitt.png</code> è in formato RGBA, con 4 byte per pixel (i tre colori più l’alpha). In linea di principio, potremmo scrivere due funzioni diverse per le due tipologie di formato. Ma qui ci viene in aiuto raylib, che offre una serie di funzioni per maneggiare più formati e “uniformarli” per i nostri scopi.</p>
+<p>Una di queste funzioni l’abbiamo già vista nella <a href="costruire-videogiochi-da-zero-5.html">parte 5</a>, ed è <code>LoadImage</code>, che ci restituisce un oggetto di tipo <code>Image</code>, che è così definito in Raylib:</p>
+<pre><code>Image :: struct {
+    data:    rawptr,      // Image raw data
+    width:   c.int,       // Image base width
+    height:  c.int,       // Image base height
+    mipmaps: c.int,       // Mipmap levels, 1 by default
+    format:  PixelFormat, // Data format (PixelFormat type)
+}</code></pre>
+<p>Le parti che non abbiamo visto sono:</p>
+<ul>
+<li>
+<p><em>data</em>: qui sono contenuti i dati veri e propri dell’immagine. Questi sono indicati tramite un <em>pointer</em>, che è un tipo di oggetti che vedremo in futuro su cui oggi non ci soffermeremo.</p>
+</li>
+<li>
+<p><em>mipmaps</em>: questo non ci interessa al momento, e in genere useremo 1 come valore assegnato. <em>mip</em> sta per <em>multum in parvo</em>, che vuol dire “Molto in poco spazio”. <code>mipmaps</code> ci dice quante copie della stessa immagine sono presenti in formato ridotto rispetto all’originale. Il conservare più copie in grandezze diverse della stessa immagine è molto utile in alcuni casi specifici, ma su cui non ci soffermeremo in queste parti della serie.</p>
+</li>
+<li>
+<p><em>format</em>: questo indica il formato in cui sono decodificati i dati. Per quello che dovremmo fare noi sarà <code>.UNCOMPRESSED_R8G8B8A8</code>, vale a dire un formato che dedica 8 bit (1 byte) a ognuno dei canali RGB e alpha, o <code>.UNCOMPRESSED_R8G8B8</code> che dedica 8 bit ai canali RGB.</p>
+</li>
+</ul>
+<p>Noi dovremo prendere i colori contenuti in <code>data</code> e creare una nuova immagine modificandoli.</p>
+<p>Per estrarre i colori, useremo la funzione <code>LoadImageColors()</code>.</p>
+<p>Dal <a href="https://www.raylib.com/cheatsheet/cheatsheet.html">cheatsheet di raylib</a>:</p>
+<figure><img src="img/costruire-videogiochi-da-zero-9/1.png" width="1300" height="124" alt="" loading="lazy"><figcaption>La funzione LoadImageColors nel cheatsheet di raylib.</figcaption></figure>
+<pre><code>Color *LoadImageColors(Image image); // Load color data from image as a Color array (RGBA - 32bit)</code></pre>
+<p>La funzione di raylib <code>LoadImageColors</code> ritorna una lista di <code>Color</code>. Un <code>Color</code> è fatto così:</p>
+<pre><code>typedef struct Color {
+    unsigned char r;        // Color red value
+    unsigned char g;        // Color green value
+    unsigned char b;        // Color blue value
+    unsigned char a;        // Color alpha value
+} Color;</code></pre>
+<p>Questa sopra è la struttura in C, mentre in Odin il tipo <code>Color</code> è definito così:</p>
+<pre><code>Color :: distinct [4]u8</code></pre>
+<p>Vale a dire un array di 4 byte, uno per canale, da 0 a 255.</p>
+<blockquote>
+<p>Abbiamo visto nella <a href="costruire-videogiochi-da-zero-4.html">parte 4</a> che Odin permette di accedere ai primi due elementi di un array con <code>nomeArray.x</code> e <code>nomeArray.y</code>. Per i primi quattro elementi, è possibile farlo con le shortcut <code>x, y, z, w</code> o <code>r, g, b, a</code>.</p>
+</blockquote>
+<p><code>LoadImageColors</code> è molto utile perché ci dà i colori in un formato a 4 byte, indipendentemente dal fatto che si usi un formato RGB o RGBA. Per questo, quando ricostruiremo l’immagine, useremo sempre il formato <code>.UNCOMPRESSED_R8G8B8A8</code>.</p>
+<p>Ora abbiamo tutti gli strumenti per prendere e cambiare i colori alla nostra immagine:</p>
+<pre><code>colors := rl.LoadImageColors(image)</code></pre>
+<p>Dobbiamo quindi fare un ciclo <code>for</code> (vedi <a href="costruire-videogiochi-da-zero-1.html">parte 1</a>). Il <code>for</code> è una operazione ripetuta. La sintassi che useremo è la seguente:</p>
+<pre><code>for i in 0..&lt; n {
+ /* operazione che viene ripetuta */
+}</code></pre>
+<ul>
+<li>
+<p><code>i</code> è l’indice del for. Ad ogni ciclo, aumenta automaticamente di 1: <code>i</code> sarà <code>0</code> al primo giro, <code>1</code> al secondo, eccetera, fino ad arrivare a <code>i=n-1</code> all’ultimo giro, per poi interrompersi quando <code>i = n</code> perché non sarà più valida la condizione del ciclo <code>i &lt; n</code>.</p>
+</li>
+<li>
+<p>ci sono tante sintassi diverse per i cicli <code>for</code>, che è uno dei costrutti base dei linguaggi procedurali. Consultare la <a href="https://odin-lang.org/docs/overview/#for-statement">documentazione di Odin</a>.</p>
+</li>
+</ul>
+<figure><img src="img/costruire-videogiochi-da-zero-9/2.png" width="1150" height="540" alt="" loading="lazy"><figcaption>I pixel sono posizionati riga per riga: quando l'indice arriva alla fine della riga, passa a quella successiva. Per esempio, quando i = 106 si è alla riga 1 e alla colonna 1 (ricordate che si conta da zero).</figcaption></figure>
+<p>Quindi, per prendere i colori, dobbiamo fare un <code>for</code> su tutti i pixel. Il numero di pixel sarà <code>image.width * image.height</code>. Ad ogni ciclo, calcoleremo il grigio del pixel e lo sostituiremo a quello già presente. Ricordate che il valore di <code>gray</code> deve essere un intero positivo a 1 byte, che in Odin indichiamo con <code>u8</code>. Facciamo quindi un <a href="costruire-videogiochi-da-zero-4.html">casting</a>:</p>
+<pre><code>for i in 0..&lt; image.width * image.height {
+    c := colors[i]
+    gray := u8((int(c.r) + int(c.g) + int(c.b)) / 3)
+    colors[i] = rl.Color{gray, gray, gray, c.a}
+}</code></pre>
+<figure><img src="img/costruire-videogiochi-da-zero-9/3.gif" width="646" height="440" alt="" loading="lazy"><figcaption>La gif mostra cosa fa il ciclo, pixel per pixel.</figcaption></figure>
+<p>Inseriamo questo ciclo nella nostra funzione:</p>
+<pre><code>makeGrayScaleTexture :: proc(image: rl.Image) -&gt; rl.Texture2D {
+    colors := rl.LoadImageColors(image)
+    defer rl.UnloadImageColors(colors)
+
+    for i in 0..&lt; image.width * image.height {
+        c := colors[i]
+        gray := u8((int(c.r) + int(c.g) + int(c.b)) / 3)
+        colors[i] = rl.Color{gray, gray, gray, c.a}
+    }
+
+    grayImage := rl.Image{
+        data = colors,
+        width = image.width,
+        height = image.height,
+        mipmaps = 1,
+        format = .UNCOMPRESSED_R8G8B8A8,
+    }
+    return rl.LoadTextureFromImage(grayImage)
+}</code></pre>
+<p>Notare il <code>defer</code>, per liberare la memoria riservata da <code>LoadImageColors</code>. Ricordo dalla <a href="costruire-videogiochi-da-zero-1.html">parte 1</a> che il <code>defer</code> rimanda l’azione a dopo il return.</p>
+<h2>Pulizia del codice</h2>
+<p>Dato che il nostro gioco sta diventando abbastanza lungo, ha senso iniziare a fare un po’ di pulizia. Inizierò a delineare i pezzi del codice usando dei commenti, che in Odin sono i pezzi scritti in mezzo a <code>/* */</code> (oppure, per una riga sola, quelli dopo <code>//</code>). Queste parti vengono ignorate dal compilatore, ma sono utili per chi legge, sia per tenere tutto ordinato sia per dare informazioni che sono un po’ difficili da capire al primo sguardo dal codice.</p>
+<p>Non implementerò la pausa in questo capitolo, perché abbiamo già fatto molte cose. Per vedere però come si attiva una funzione e il suo effetto, inserirò questo snippet di codice:</p>
+<p>Prima del loop principale:</p>
+<pre><code>hallImage := rl.LoadImage("assets/hall.png")
+defer rl.UnloadImage(hallImage)
+hall := rl.LoadTextureFromImage(hallImage)
+defer rl.UnloadTexture(hall)
+hallGray := makeGrayScaleTexture(hallImage)
+defer rl.UnloadTexture(hallGray)
+isGray : bool = false</code></pre>
+<p>Nel loop principale:</p>
+<pre><code>if rl.IsKeyPressed(.SPACE) do isGray = !isGray
+
+if isGray {
+    rl.DrawTextureEx(hallGray, {0, 0}, 0, SCALE, rl.WHITE)
+} else {
+    rl.DrawTextureEx(hall, {0, 0}, 0, SCALE, rl.WHITE)
+}</code></pre>
+<p>Vedere i parallelismi col tasto per interagire visto nella <a href="costruire-videogiochi-da-zero-8.html">parte 8</a>. Notare come premere il pulsante va a invertire il valore del booleano <code>isGray</code> (da <code>true</code> passa a <code>!true</code>, ossia <code>false</code>, e viceversa).</p>
+<p>Il codice finale sarà:</p>
+<pre><code>package main
+
+import rl "vendor:raylib"
+import "core:math/linalg"
+
+/* ------------------ CONSTANTS -------------- */
+
+NATIVE_WINDOW_WIDTH :: 105
+NATIVE_WINDOW_HEIGHT :: 60
+SCALE :: 10
+WINDOW_WIDTH :: NATIVE_WINDOW_WIDTH * SCALE
+WINDOW_HEIGHT :: NATIVE_WINDOW_HEIGHT * SCALE
+SPEED :: 30 * SCALE
+FRAME_DURATION :: 0.1
+
+/* --------------- DATA STRUCTURE ------------ */
+
+Npc :: struct {
+    name: string,
+    texture: rl.Texture2D,
+    pos: rl.Vector2,
+    area: rl.Rectangle,
+}
+
+/* ---------------- FUNCTIONS ------------------ */
+makeGrayScaleTexture :: proc(image: rl.Image) -&gt; rl.Texture2D {
+    colors := rl.LoadImageColors(image)
+    defer rl.UnloadImageColors(colors)
+
+    for i in 0..&lt; image.width * image.height {
+        c := colors[i]
+        gray := u8((int(c.r) + int(c.g) + int(c.b)) / 3)
+        colors[i] = rl.Color{gray, gray, gray, c.a}
+    }
+
+    grayImage := rl.Image{
+        data = colors,
+        width = image.width,
+        height = image.height,
+        mipmaps = 1,
+        format = .UNCOMPRESSED_R8G8B8A8,
+    }
+    return rl.LoadTextureFromImage(grayImage)
+}
+
+/* ----------------- MAIN ------------ */
+main :: proc() {
+    rl.InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "window")
+    defer rl.CloseWindow()
+
+    devittSprite := rl.LoadImage("assets/devitt.png")
+    defer rl.UnloadImage(devittSprite)
+    devittWalkFrames : [8]rl.Texture2D
+    devittWalkFrames = [8]rl.Texture2D{
+        rl.LoadTexture("assets/devitt_walk_1.png"),
+        rl.LoadTexture("assets/devitt_walk_2.png"),
+        rl.LoadTexture("assets/devitt_walk_3.png"),
+        rl.LoadTexture("assets/devitt_walk_4.png"),
+        rl.LoadTexture("assets/devitt_walk_5.png"),
+        rl.LoadTexture("assets/devitt_walk_6.png"),
+        rl.LoadTexture("assets/devitt_walk_7.png"),
+        rl.LoadTexture("assets/devitt_walk_8.png"),
+    }
+
+    defer rl.UnloadTexture(devittWalkFrames[0])
+    defer rl.UnloadTexture(devittWalkFrames[1])
+    defer rl.UnloadTexture(devittWalkFrames[2])
+    defer rl.UnloadTexture(devittWalkFrames[3])
+    defer rl.UnloadTexture(devittWalkFrames[4])
+    defer rl.UnloadTexture(devittWalkFrames[5])
+    defer rl.UnloadTexture(devittWalkFrames[6])
+    defer rl.UnloadTexture(devittWalkFrames[7])
+
+    animationFrame := 0
+    animationFrameTimer : f32 = 0
+    facingLeft : bool = false
+    isTalking : bool = false
+    talkTimer : f32 = 0
+
+    hallImage := rl.LoadImage("assets/hall.png")
+    defer rl.UnloadImage(hallImage)
+    hall := rl.LoadTextureFromImage(hallImage)
+    defer rl.UnloadTexture(hall)
+    hallGray := makeGrayScaleTexture(hallImage)
+    defer rl.UnloadTexture(hallGray)
+    isGray : bool = false
+    anthony := Npc {
+        name = "Anthony",
+        texture = rl.LoadTexture("assets/anthony.png"),
+        pos = rl.Vector2{62 * SCALE, 24 * SCALE},
+        area = rl.Rectangle{63 * SCALE, 30 * SCALE, 17 * SCALE, 21 * SCALE},
+    }
+    defer rl.UnloadTexture(anthony.texture)
+    devitt := rl.LoadTexture("assets/devitt.png")
+    defer rl.UnloadTexture(devitt)
+
+    devittCollisionBorder := rl.GetImageAlphaBorder(devittSprite, 0)
+
+    pos := rl.Vector2{46, 24} * SCALE
+
+    dimensions := rl.Vector2{devittCollisionBorder.width, devittCollisionBorder.height} * SCALE
+    offset := rl.Vector2{devittCollisionBorder.x, devittCollisionBorder.y} * SCALE
+
+    rl.SetTargetFPS(60)
+
+    for !rl.WindowShouldClose() {
+        rl.BeginDrawing()
+        rl.ClearBackground(rl.BLACK)
+        if rl.IsKeyPressed(.SPACE) do isGray = !isGray
+
+        if isGray {
+            rl.DrawTextureEx(hallGray, {0, 0}, 0, SCALE, rl.WHITE)
+        } else {
+            rl.DrawTextureEx(hall, {0, 0}, 0, SCALE, rl.WHITE)
+        }
+        dt := rl.GetFrameTime()
+        direction := rl.Vector2{0, 0}
+
+        if !isTalking {
+            if rl.IsKeyDown(.RIGHT) do direction += rl.Vector2{1, 0}
+            if rl.IsKeyDown(.LEFT)  do direction += rl.Vector2{-1, 0}
+        }
+
+        direction = linalg.normalize0(direction)
+        vel := direction * SPEED
+        pos = pos + vel * dt
+
+        pos.x = clamp(pos.x, -offset.x, WINDOW_WIDTH - dimensions.x - offset.x)
+
+        devittCollision := rl.Rectangle{pos.x + offset.x, pos.y + offset.y, dimensions.x, dimensions.y}
+        canInteract := rl.CheckCollisionRecs(devittCollision, anthony.area)
+
+        if direction.x == -1 do facingLeft = true
+        if direction.x == 1 do facingLeft = false
+
+        source := rl.Rectangle{0, 0, f32(devitt.width), f32(devitt.height)}
+        if facingLeft do source.width = -source.width
+
+        dest := rl.Rectangle{pos.x, pos.y, f32(devitt.width) * SCALE, f32(devitt.height) * SCALE}
+
+        if canInteract {
+            rl.DrawTextureEx(anthony.texture, anthony.pos, 0, SCALE, rl.YELLOW)
+        } else {
+            rl.DrawTextureEx(anthony.texture, anthony.pos, 0, SCALE, rl.WHITE)
+        }
+
+        if direction.x == 0 {
+            rl.DrawTexturePro(devitt, source, dest, {0, 0}, 0, rl.WHITE)
+            animationFrame = 0
+            animationFrameTimer = 0
+        } else {
+            animationFrameTimer += dt
+            if animationFrameTimer &gt;= FRAME_DURATION {
+                animationFrameTimer = 0
+                animationFrame += 1
+                if animationFrame == 8 do animationFrame = 0
+            }
+            rl.DrawTexturePro(devittWalkFrames[animationFrame], source, dest, {0, 0}, 0, rl.WHITE)
+        }
+
+        if isTalking {
+            textX := i32(anthony.pos.x)
+            textY := i32(anthony.pos.y) + 3 * SCALE
+            talkTimer += dt
+            if talkTimer &lt; 1.5 {
+                rl.DrawText("Hello, I'm Anthony.", textX, textY, 20, rl.WHITE)
+            } else if talkTimer &lt; 3 {
+                rl.DrawText("Nice to meet you.", textX, textY, 20, rl.WHITE)
+            } else {
+                isTalking = false
+                talkTimer = 0
+            }
+        } else if canInteract &amp;&amp; rl.IsKeyPressed(.E) {
+            isTalking = true
+        }
+
+        rl.EndDrawing()
+    }
+}</code></pre>
+<figure><img src="img/costruire-videogiochi-da-zero-9/4.gif" width="525" height="300" alt="" loading="lazy"><figcaption>Premendo spazio, lo sfondo passa dai colori alla scala di grigi e viceversa.</figcaption></figure>
+<h2>Conclusioni</h2>
+<p>Questa parte era già densa di concetti e cose nuove, per cui collegheremo questa trasformazione all’azione di pausa nella prossima parte.</p>
+<p>Come esercizio, vi invito a fare un pulsante di pausa, che fa fermare anche le animazioni in gioco e cambia anche i colori a Devitt e Anthony.</p>
+<h2>Ringraziamenti e licenze</h2>
+<ul>
+<li>
+<p>Grazie a Giovanni, che sta portando avanti una <a href="https://github.com/Giomamo/Costruire-videogiochi-da-zero">versione in C del codice</a> della serie.</p>
+</li>
+<li>
+<p>Grazie a Marco, che ne sta portando avanti una <a href="https://github.com/marco-secci/zig-engine">versione in Zig</a>.</p>
+</li>
+<li>
+<p>Asset grafici tratti da <em>The Last Door</em> di <a href="https://thegamekitchen.com/">The Game Kitchen</a>, distribuito con licenza <a href="https://creativecommons.org/licenses/by/3.0/">Creative Commons Attribution 3.0 Unported</a>.</p>
+</li>
+<li>
+<p><a href="https://opengameart.org/content/the-last-door-season-one-complete-assets-pack">Pacchetto originale su OpenGameArt</a></p>
+</li>
+</ul>
+</article>
+
+  <nav class="series-nav">
+    <a href="costruire-videogiochi-da-zero-8.html">&larr; Parte 8</a>
+  </nav>
+  <p class="post-nav"><a href="../tutorials.html" lang="en">&larr; All tutorials</a></p>
+</main>
+
+<footer class="site-foot" lang="en">
+  <p>
+    Newsletters: <a href="https://mechanapoleon.substack.com/" rel="me">Minimi Locali</a> &middot;
+    <a href="https://doorstotheunknown.substack.com/">Doors to the Unknown</a>
+  </p>
+  <p>
+    <a href="https://www.youtube.com/@minimilocali">YouTube</a> &middot;
+    <a href="https://github.com/mechanapoleon">GitHub</a> &middot;
+    <a href="../feed.xml">RSS</a>
+  </p>
+</footer>
+
+</body>
+</html>

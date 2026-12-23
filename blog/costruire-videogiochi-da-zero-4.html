@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Costruire videogiochi da zero #4 &middot; Minimi Locali</title>
+<meta name="description" content="array, strutture dati, la funzione clamp, come caricare e disegnare texture sullo schermo e la conversione di tipo">
+<link rel="alternate" type="application/rss+xml" title="Minimi Locali" href="../feed.xml">
+<link rel="icon" href="../logo.svg">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+<header class="masthead site-head" lang="en">
+  <p class="site-title"><a href="../index.html"><img src="../logo-wide.png" width="1186" height="428" alt="Minimi Locali"></a></p>
+  <nav class="site-nav">
+    <a href="../index.html#writing">Writing</a>
+    <a href="../tutorials.html">Tutorials</a>
+    <a href="../contact.html">Contact</a>
+    <a href="https://www.youtube.com/@minimilocali">YouTube<span aria-hidden="true"> ↗</span></a>
+  </nav>
+</header>
+
+<main>
+<article>
+<h1>Costruire videogiochi da zero #4</h1>
+<p class="subtitle">array, strutture dati, la funzione clamp, come caricare e disegnare texture sullo schermo e la conversione di tipo</p>
+<p class="post-meta">Daniele Ceravolo, <time datetime="2026-09-26">26 settembre 2026</time></p>
+
+<p>Lo scorso capitolo abbiamo lasciato indietro il problema del rettangolo che andava fuori dai bordi.<br>In questa parte lo andremo a risolvere e vedremo come caricare degli asset nel nostro gioco.</p>
+<p>Tra gli argomenti toccati: array, strutture dati, la funzione clamp, come caricare e disegnare texture sullo schermo e la conversione di tipo.</p>
+<p>Prima di iniziare, voglio ringraziare <a href="https://thegamekitchen.com/">The Game Kitchen</a> che ha messo gli asset della sua avventura grafica <em>The Last Door</em> in licenza aperta. Considerate di supportarli giocando a <em>The Last Door</em> (lo trovate su <a href="https://store.steampowered.com/app/284390/The_Last_Door__Collectors_Edition/">Steam</a> e <a href="https://www.gog.com/game/last_door_collectors_edition_the">GOG</a>) e agli altri loro giochi.</p>
+<p>Partiamo dal codice scritto la scorsa volta, che trovate <a href="costruire-videogiochi-da-zero-3.html">qui</a>.</p>
+<h2>Mettere un bordo</h2>
+<p>Vogliamo evitare che il rettangolo vada fuori dal bordo.<br>Ci sono molti modi per farlo. Uno molto semplice consiste nel verificare, a ogni frame, se la nostra posizione sta andando oltre il bordo, e in quel caso settarla sul bordo. Implementiamo questo.</p>
+<p>Ragioniamo e vediamo che ci sono quattro possibili bordi su cui si può andare oltre.</p>
+<p>Bordo sinistro:<br>Se la coordinata x del rettangolo è &lt;0, allora la fissiamo a 0 su questo frame.<br>Bordo in alto:<br>Se la coordinata y del rettangolo è &lt;0, allora la fissiamo a 0 su questo frame.<br>Bordo a destra:<br>Qui bisogna stare attenti. Se mettiamo che la coordinata x non deve essere maggiore di WINDOW_WIDTH, ci troviamo che la parte destra del rettangolo esce fuori.</p>
+<figure><img class="paper" src="img/costruire-videogiochi-da-zero-4/1.png" width="1456" height="834" alt="" loading="lazy"></figure>
+<p>Il fatto è che dobbiamo calcolare la posizione a destra del nostro rettangolo, quindi faremo:<br>(coordinata x della posizione + coordinata x della dimensione) - WINDOW_WIDTH maggiore di 0.</p>
+<p>E in quel caso fisseremo la coordinata WINDOW_WIDTH - coordinata x della dimensione.</p>
+<p>Discorso analogo per il bordo sotto.</p>
+<figure><img class="paper" src="img/costruire-videogiochi-da-zero-4/2.png" width="1456" height="617" alt="" loading="lazy"></figure>
+<p>Prima di scrivere questo in codice, diventa utile vedere come cambiare le coordinate x e y di un vettore.<br>Per andare un attimo a capire meglio di cosa parliamo, parliamo di come sono definiti i vettori in Odin.<br>Il tipo dati <em>rl.Vector2</em> in Odin viene mappato a <code>[2]f32</code>. La notazione è un po’ strana, ma andiamola a comprendere:</p>
+<ul>
+<li>
+<p><code>[2]</code> ci dice che l’oggetto è fatto da due componenti. Per esempio, se avessi <code>[2]int</code>, starei dicendo che il numero è fatto da due componenti intere. Se ho <code>[100]int</code> allora ho 100 componenti intere, e così via. Questo tipo di oggetto con più componenti è conosciuto come <em>array</em>.</p>
+</li>
+<li>
+<p><code>f32</code> vuol dire <em>float a 32 bit</em>. I float sono i numeri con la virgola (<em>floating point number</em>), e 32 bit sono con quanti bit vogliamo rappresentarli. Finora non ho parlato di aritmetica dei float perché non ne ho avuto bisogno, però è importante e vi consiglio di approfondirla.</p>
+</li>
+</ul>
+<p>Quindi abbiamo che un nostro vettore 2D, come per esempio <em>pos</em>, è rappresentato da un array di due float a 32 bit.<br>Per chiamare la prima componente di un array, si parte da zero:</p>
+<pre><code>pos[0] // mi darà la coordinata x di (x,y)
+pos[1] // mi darà la coordinata y di (x, y)</code></pre>
+<blockquote>
+<p>Gli informatici sono persone strane e contano i numeri da zero. Questo non è comune a tutti i linguaggi di programmazione, infatti in linguaggi belli come il FORTRAN le componenti si contano da 1.</p>
+</blockquote>
+<p>Per gli array di 2 componenti, Odin dà anche una scrittura alternativa di questo, per facilità di lettura:</p>
+<pre><code>pos.x // equivalente a pos[0], ritorna la coordinata x di (x,y)
+pos.y // equivalente a pos[1], ritorna la coordinata y di (x, y)</code></pre>
+<p>Adesso possiamo tornare a scrivere la nostra catena di if che abbiamo descritto prima:</p>
+<pre><code>if pos.x &lt; 0 do pos.x = 0
+if pos.y &lt; 0 do pos.y = 0
+if pos.x &gt; WINDOW_WIDTH - dimensions.x do pos.x = WINDOW_WIDTH - dimensions.x
+if pos.y &gt; WINDOW_HEIGHT - dimensions.y do pos.y = WINDOW_HEIGHT - dimensions.y	</code></pre>
+<p>Inserendola nel codice:</p>
+<pre><code>package main
+
+import rl "vendor:raylib"
+import "core:math/linalg"
+
+WINDOW_WIDTH :: 1280
+WINDOW_HEIGHT :: 640
+SPEED :: 100
+
+main :: proc() {
+	rl.InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "window")
+	defer rl.CloseWindow()
+	
+	pos := rl.Vector2{100, 100}
+	dimensions := rl.Vector2{80, 50}
+	
+	rl.SetTargetFPS(60)
+	
+	for !rl.WindowShouldClose() {
+		rl.BeginDrawing()
+		rl.ClearBackground(rl.BLACK)
+		dt := rl.GetFrameTime()
+		direction := rl.Vector2{0, 0}
+		
+		if rl.IsKeyDown(.RIGHT) do direction += rl.Vector2{1, 0}
+		if rl.IsKeyDown(.LEFT)  do direction += rl.Vector2{-1, 0}
+		if rl.IsKeyDown(.UP)    do direction += rl.Vector2{0, -1}
+		if rl.IsKeyDown(.DOWN)  do direction += rl.Vector2{0, 1}
+		
+		direction = linalg.normalize0(direction)
+		vel := direction * SPEED
+		pos = pos + vel * dt
+	
+		if pos.x &lt; 0 do pos.x = 0
+		if pos.y &lt; 0 do pos.y = 0
+		if pos.x &gt; WINDOW_WIDTH - dimensions.x do pos.x = WINDOW_WIDTH - dimensions.x
+		if pos.y &gt; WINDOW_HEIGHT - dimensions.y do pos.y = WINDOW_HEIGHT - dimensions.y		
+	
+		rl.DrawRectangleV(pos, dimensions, rl.BLUE)
+		rl.EndDrawing()
+	}	
+}</code></pre>
+<h3>La funzione clamp</h3>
+<p>Dato che questa operazione di dover limitare è abbastanza comune, Odin ha una funzione interna chiamata <em>clamp</em> (che in italiano è il morsetto in un tavolo da lavoro).</p>
+<p>Trovate la definizione di clamp nella <a href="https://pkg.odin-lang.org/base/builtin/#clamp">documentazione ufficiale</a>:</p>
+<figure><img src="img/costruire-videogiochi-da-zero-4/3.png" width="1456" height="381" alt="" loading="lazy"></figure>
+<p>Leggiamo la descrizione. Per la variabile <em>pos.x</em>, il valore minimo che deve avere è 0, e il valore massimo sarà <em>WINDOW_WIDTH - dimensions.x</em>.</p>
+<p>Per cui il nostro:</p>
+<pre><code>if pos.x &lt; 0 do pos.x = 0
+if pos.x &gt; WINDOW_WIDTH - dimensions.x do pos.x = WINDOW_WIDTH - dimensions.x</code></pre>
+<p>diventa equivalente a:</p>
+<pre><code>pos.x = clamp(pos.x, 0, WINDOW_WIDTH - dimensions.x)</code></pre>
+<p>E in maniera analoga per <em>pos.y</em>:</p>
+<pre><code>pos.y = clamp(pos.y, 0, WINDOW_HEIGHT - dimensions.y)</code></pre>
+<p>Quindi, riscrivendo:</p>
+<pre><code>package main
+
+import rl "vendor:raylib"
+import "core:math/linalg"
+
+WINDOW_WIDTH :: 1280
+WINDOW_HEIGHT :: 640
+SPEED :: 100
+
+main :: proc() {
+	rl.InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "window")
+	defer rl.CloseWindow()
+	
+	pos := rl.Vector2{100, 100}
+	dimensions := rl.Vector2{80, 50}
+	
+	rl.SetTargetFPS(60)
+	
+	for !rl.WindowShouldClose() {
+		rl.BeginDrawing()
+		rl.ClearBackground(rl.BLACK)
+		dt := rl.GetFrameTime()
+		direction := rl.Vector2{0, 0}
+		
+		if rl.IsKeyDown(.RIGHT) do direction += rl.Vector2{1, 0}
+		if rl.IsKeyDown(.LEFT)  do direction += rl.Vector2{-1, 0}
+		if rl.IsKeyDown(.UP)    do direction += rl.Vector2{0, -1}
+		if rl.IsKeyDown(.DOWN)  do direction += rl.Vector2{0, 1}
+		
+		direction = linalg.normalize0(direction)
+		vel := direction * SPEED
+		pos = pos + vel * dt
+	
+		pos.x = clamp(pos.x, 0, WINDOW_WIDTH - dimensions.x)
+		pos.y = clamp(pos.y, 0, WINDOW_HEIGHT - dimensions.y)		
+		
+		rl.DrawRectangleV(pos, dimensions, rl.BLUE)
+		rl.EndDrawing()
+	}	
+}</code></pre>
+<h2>Usare asset</h2>
+<p>Adesso vediamo come caricare degli asset grafici, sostituendo il rettangolo blu con un’immagine.<br>Per questo tutorial useremo degli asset di <em>The Last Door</em>, un’avventura grafica di The Game Kitchen. Gli sviluppatori hanno lasciato i file con la licenza creative commons, quindi si possono usare però citandoli.<br>Scaricate quindi il <a href="https://opengameart.org/content/the-last-door-season-one-complete-assets-pack">pacchetto da OpenGameArt</a>.</p>
+<p>Il pacchetto contiene molti file, ma a noi per il momento ne interessa solo uno. Nel pacchetto dovreste trovare:</p>
+<pre><code>common/Characters/devitt/idle/AnimationExportIDLE/character_animation-idle.png</code></pre>
+<p>Create una cartella chiamata <code>assets</code> dentro la cartella in cui stiamo lavorando e copiateci il file. Per comodità, rinominatelo <code>devitt.png</code>.</p>
+<p>La nostra cartella dovrebbe quindi avere questa struttura:</p>
+<pre><code>nome-del-progetto/
+├── assets/
+│   └── devitt.png
+└── main.odin</code></pre>
+<h3>Caricare un PNG</h3>
+<p>raylib ci offre un modo facile per caricare una <em>texture</em>:</p>
+<pre><code>devitt := rl.LoadTexture("assets/devitt.png")</code></pre>
+<p>Guardiamo la definizione sul <a href="https://www.raylib.com/cheatsheet/cheatsheet.html">cheatsheet</a>:</p>
+<pre><code>Texture2D LoadTexture(const char *fileName); // Load texture from file into GPU memory (VRAM)</code></pre>
+<p>Ci sono un po’ di cose su cui vale la pena notare:<br>Le altre funzioni usate di raylib avevano come tipo <em>void</em> invece di <em>Texture2D</em>. Il tipo <em>void</em> è speciale: vuol dire che la funzione fa delle operazioni, però non ritorna un output da salvare.<br>Mentre questa funzione è <em>Texture2D</em>, quindi salverà un tipo dati che è quello.<br>Negli argomenti, abbiamo <em>const char </em>fileName*.</p>
+<ul>
+<li>
+<p><em>const</em> indica che il valore dopo è una costante in C</p>
+</li>
+<li>
+<p><code>char *fileName</code> lo discuteremo in futuro quando parleremo di <em>pointer</em>. Per ora vi basta sapere che stiamo dicendo che lì ci va una stringa di testo, che contiene il nome del file.</p>
+</li>
+</ul>
+<p>La cosa importante è che stiamo salvando la texture nella variabile <em>devitt</em>.<br>Una cosa da ricordare è che per evitare di riempire lo spazio di memoria, è buona pratica fare un unload della texture:</p>
+<pre><code>void UnloadTexture(Texture2D texture); // Unload texture from GPU memory (VRAM)</code></pre>
+<p>Nel nostro codice, per evitare di dimenticarlo, lo faremo appena dopo averla caricata usando il defer, che ricordo (vedi <a href="costruire-videogiochi-da-zero-1.html">capitolo 1</a>) andrà ad applicare l’istruzione alla fine del blocco di codice.</p>
+<pre><code>devitt := rl.LoadTexture("assets/devitt.png")
+defer rl.UnloadTexture(devitt)</code></pre>
+<p>Caricata la texture, ora la possiamo usare nel gioco. La useremo al posto del rettangolo.<br>Per farlo, dobbiamo guardare alla funzione</p>
+<pre><code>void DrawTextureV(Texture2D texture, Vector2 position, Color tint); // Draw a Texture2D with position defined as Vector2</code></pre>
+<p>La cosa che non abbiamo visto è <em>tint</em>. Questa rappresenta la tinta, che permette di modificare i colori. Se usiamo il bianco, la tinta rimane uguale. Può essere utile qualche volta, per esempio possiamo usare la tinta rossa per segnalare che un personaggio è stato colpito.</p>
+<p>Quindi, nel nostro caso:</p>
+<pre><code>rl.DrawTextureV(devitt, pos, rl.WHITE)</code></pre>
+<p>Quindi, nel nostro codice, abbiamo:</p>
+<pre><code>package main
+
+import rl "vendor:raylib"
+import "core:math/linalg"
+
+WINDOW_WIDTH :: 1280
+WINDOW_HEIGHT :: 640
+SPEED :: 100
+
+main :: proc() {
+	rl.InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "window")
+	defer rl.CloseWindow()
+
+	devitt := rl.LoadTexture("assets/devitt.png")
+	defer rl.UnloadTexture(devitt)
+
+	pos := rl.Vector2{100, 100}
+	dimensions := rl.Vector2{80, 50}
+
+	rl.SetTargetFPS(60)
+
+	for !rl.WindowShouldClose() {
+		rl.BeginDrawing()
+		rl.ClearBackground(rl.BLACK)
+		dt := rl.GetFrameTime()
+		direction := rl.Vector2{0, 0}
+
+		if rl.IsKeyDown(.RIGHT) do direction += rl.Vector2{1, 0}
+		if rl.IsKeyDown(.LEFT)  do direction += rl.Vector2{-1, 0}
+		if rl.IsKeyDown(.UP)    do direction += rl.Vector2{0, -1}
+		if rl.IsKeyDown(.DOWN)  do direction += rl.Vector2{0, 1}
+
+		direction = linalg.normalize0(direction)
+		vel := direction * SPEED
+		pos = pos + vel * dt
+
+		pos.x = clamp(pos.x, 0, WINDOW_WIDTH - dimensions.x)
+		pos.y = clamp(pos.y, 0, WINDOW_HEIGHT - dimensions.y)
+
+		rl.DrawTextureV(devitt, pos, rl.WHITE)
+		rl.EndDrawing()
+	}
+}</code></pre>
+<p>Se giriamo il codice, vediamo un po’ di problemi:</p>
+<figure><img src="img/costruire-videogiochi-da-zero-4/4.png" width="1456" height="762" alt="" loading="lazy"></figure>
+<ol>
+<li>
+<p>Se andate sul bordo, vedete che ha ancora le dimensioni del rettangolo.</p>
+</li>
+<li>
+<p>Devitt è molto piccolo: il suo png è infatti 20x32. Va scalato un po’.</p>
+</li>
+</ol>
+<h3>1. Capire le dimensioni dal PNG, introduzione alle struct</h3>
+<p>Un costrutto molto importante di Odin (e di C) è la <em>struct</em>. Le struct sono le <em>strutture dati</em>, ossia un modo per rappresentare un dato che richiede più componenti insieme.</p>
+<pre><code>Texture :: struct {
+	id:      u32,         // OpenGL texture id
+	width:   i32,         // Texture base width
+	height:  i32,         // Texture base height
+	mipmaps: i32,         // Mipmap levels, 1 by default
+	format:  PixelFormat, // Data format (PixelFormat type)
+}</code></pre>
+<p>Questa è la <a href="https://pkg.odin-lang.org/vendor/raylib/#Texture">definizione di </a><em><a href="https://pkg.odin-lang.org/vendor/raylib/#Texture">Texture</a></em> (nota: <em>Texture2D</em> è solo un altro nome per <em>Texture</em> in Odin). Vuol dire che in Odin, quando definiremo una texture, dovremo dare le 5 informazioni presenti.</p>
+<p>Nel nostro caso, abbiamo che la variabile <em>devitt</em> è una texture. Non abbiamo dovuto mettere le informazioni a mano perché lo ha fatto <em>LoadTexture</em> quando abbiamo caricato il PNG.</p>
+<blockquote>
+<p><strong>Nota su i32 e u32:</strong> Abbiamo già visto i tipi dati come <em>int</em>, che rappresentano i numeri interi, o i <em>float</em>, che rappresentano i numeri con la virgola. Una cosa di cui non abbiamo parlato è di come questi vengono rappresentati dal computer. Per gli <em>int</em>, la rappresentazione dipende dall’hardware: nei computer e nei telefoni moderni è comune usare 64 bit per scrivere un integer, ma ci sono ancora piattaforme a 32 bit.</p>
+<p>A volte è preferibile definire il numero di bit per evitare del comportamento ambiguo dipendente dalla piattaforma. In questo caso per esempio, abbiamo un tipo <em>i32</em>, che dice che l’intero va rappresentato a 32 bit. <em>u32</em> invece è un tipo che rappresenta un <em>unsigned integer</em> a 32 bit. Un unsigned integer è un numero intero non negativo.</p>
+</blockquote>
+<p>Per poter leggere il valore di un campo interno a una struttura dati, dobbiamo usare il nome della variabile, seguita da un punto e il nome del campo:</p>
+<pre><code>devitt.width // questo darà la larghezza della texture di devitt</code></pre>
+<p>Nota: la width è un <em>i32</em> nella struttura dati, però Vector2 vuole dei floating point number a 32 bit (f32). Occorre quindi convertire la width da <em>i32</em> a <em>f32</em>.<br>Per farlo, usiamo una tecnica detta <em>type casting</em>, che in italiano sarebbe una <em>conversione di tipo</em>:</p>
+<pre><code>f32(devitt.width) // è lo stesso numero di prima, ma adesso sarà un float a 32 bit invece di un i32</code></pre>
+<p>Con queste informazioni, possiamo quindi aggiornare <em>dimensions</em>:</p>
+<pre><code>dimensions := rl.Vector2{f32(devitt.width), f32(devitt.height)}</code></pre>
+<h3>2. Il fattore di scala</h3>
+<p>Dato che lavoreremo con gli asset di <em>The Last Door</em> per un po’, conviene mettere il fattore di scala come costante all’inizio del codice, sotto le altre costanti che abbiamo definito:</p>
+<pre><code>WINDOW_WIDTH :: 1280
+WINDOW_HEIGHT :: 640
+SPEED :: 100
+SCALE :: 4</code></pre>
+<p>Mettiamo il fattore di scala per aumentare le dimensioni della texture:</p>
+<pre><code>dimensions := rl.Vector2{f32(devitt.width) * SCALE, f32(devitt.height) * SCALE}</code></pre>
+<p>Questo aumenta <em>dimensions</em>, che usavamo per capire quanto era il bordo. Ma adesso dobbiamo disegnare la texture. Un problema che abbiamo con <em>DrawTextureV</em> è che non permette di aggiungere un fattore di scala. Ma questo è fattibile con <em>DrawTextureEx</em>, la versione estesa con più opzioni:</p>
+<pre><code>void DrawTextureEx(Texture2D texture, Vector2 position, float rotation, float scale, Color tint); // Draw a Texture2D with extended parameters</code></pre>
+<p>Quindi nel nostro caso nel codice metteremo:</p>
+<pre><code>rl.DrawTextureEx(devitt, pos, 0, SCALE, rl.WHITE)</code></pre>
+<p>Raccogliamo gli elementi scritti finora. Per comodità, consiglio di aumentare la SPEED a 300 perché è troppo lento.</p>
+<pre><code>package main
+
+import rl "vendor:raylib"
+import "core:math/linalg"
+
+WINDOW_WIDTH :: 1280
+WINDOW_HEIGHT :: 640
+SPEED :: 300
+SCALE :: 4
+
+main :: proc() {
+	rl.InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "window")
+	defer rl.CloseWindow()
+
+	devitt := rl.LoadTexture("assets/devitt.png")
+	defer rl.UnloadTexture(devitt)
+
+	pos := rl.Vector2{100, 100}
+	dimensions := rl.Vector2{f32(devitt.width) * SCALE, f32(devitt.height) * SCALE}
+
+	rl.SetTargetFPS(60)
+
+	for !rl.WindowShouldClose() {
+		rl.BeginDrawing()
+		rl.ClearBackground(rl.BLACK)
+		dt := rl.GetFrameTime()
+		direction := rl.Vector2{0, 0}
+
+		if rl.IsKeyDown(.RIGHT) do direction += rl.Vector2{1, 0}
+		if rl.IsKeyDown(.LEFT)  do direction += rl.Vector2{-1, 0}
+		if rl.IsKeyDown(.UP)    do direction += rl.Vector2{0, -1}
+		if rl.IsKeyDown(.DOWN)  do direction += rl.Vector2{0, 1}
+
+		direction = linalg.normalize0(direction)
+		vel := direction * SPEED
+		pos = pos + vel * dt
+
+		pos.x = clamp(pos.x, 0, WINDOW_WIDTH - dimensions.x)
+		pos.y = clamp(pos.y, 0, WINDOW_HEIGHT - dimensions.y)
+
+		rl.DrawTextureEx(devitt, pos, 0, SCALE, rl.WHITE)
+		rl.EndDrawing()
+	}
+}</code></pre>
+<p>Un problema: ancora non tocca il bordo!</p>
+<figure><img src="img/costruire-videogiochi-da-zero-4/5.png" width="1456" height="798" alt="" loading="lazy"></figure>
+<p>Risolveremo questo problema nel prossimo capitolo, ma vi consiglio di fare un tentativo da soli.</p>
+<h2>Asset e licenze</h2>
+<ul>
+<li>
+<p>Asset grafico tratto da <em>The Last Door</em> di <a href="https://thegamekitchen.com/">The Game Kitchen</a>, distribuito con licenza <a href="https://creativecommons.org/licenses/by/3.0/">Creative Commons Attribution 3.0 Unported</a>.</p>
+</li>
+<li>
+<p><a href="https://opengameart.org/content/the-last-door-season-one-complete-assets-pack">Pacchetto originale su OpenGameArt</a></p>
+</li>
+</ul>
+</article>
+
+  <nav class="series-nav">
+    <a href="costruire-videogiochi-da-zero-3.html">&larr; Parte 3</a>
+    <a class="next" href="costruire-videogiochi-da-zero-5.html">Parte 5 &rarr;</a>
+  </nav>
+  <p class="post-nav"><a href="../tutorials.html" lang="en">&larr; All tutorials</a></p>
+</main>
+
+<footer class="site-foot" lang="en">
+  <p>
+    Newsletters: <a href="https://mechanapoleon.substack.com/" rel="me">Minimi Locali</a> &middot;
+    <a href="https://doorstotheunknown.substack.com/">Doors to the Unknown</a>
+  </p>
+  <p>
+    <a href="https://www.youtube.com/@minimilocali">YouTube</a> &middot;
+    <a href="https://github.com/mechanapoleon">GitHub</a> &middot;
+    <a href="../feed.xml">RSS</a>
+  </p>
+</footer>
+
+</body>
+</html>

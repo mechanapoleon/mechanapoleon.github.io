@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Costruire videogiochi da zero #7 &middot; Minimi Locali</title>
+<meta name="description" content="Base delle animazioni, if ... else">
+<link rel="alternate" type="application/rss+xml" title="Minimi Locali" href="../feed.xml">
+<link rel="icon" href="../logo.svg">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+<header class="masthead site-head" lang="en">
+  <p class="site-title"><a href="../index.html"><img src="../logo-wide.png" width="1186" height="428" alt="Minimi Locali"></a></p>
+  <nav class="site-nav">
+    <a href="../index.html#writing">Writing</a>
+    <a href="../tutorials.html">Tutorials</a>
+    <a href="../contact.html">Contact</a>
+    <a href="https://www.youtube.com/@minimilocali">YouTube<span aria-hidden="true"> ↗</span></a>
+  </nav>
+</header>
+
+<main>
+<article>
+<h1>Costruire videogiochi da zero #7</h1>
+<p class="subtitle">Base delle animazioni, if ... else</p>
+<p class="post-meta">Daniele Ceravolo, <time datetime="2026-10-17">17 ottobre 2026</time></p>
+
+<p>Nella scorsa parte avevamo una sprite di Devitt che si muoveva sul background, ma non c’era un’animazione associata a questo movimento.</p>
+<p>Nel corso di questa parte vedremo quindi come animare Devitt, e nel farlo vedremo vari concetti, come <em>array</em> o il costrutto <em>if ... else</em>.</p>
+<p>Partiamo dal codice della <a href="costruire-videogiochi-da-zero-6.html">parte 6</a>. Come sempre, trovate il codice anche su <a href="https://github.com/mechanapoleon/DoorsToTheUnknown/tree/main/part-06">GitHub</a>.</p>
+<h2>Animare</h2>
+<p>Utilizzeremo le sprite di animazione della camminata di <a href="https://opengameart.org/content/the-last-door-season-one-complete-assets-pack">The Last Door</a>. Le trovate nella cartella:</p>
+<pre><code>common/Characters/devitt/walking/AnimationExport/Andando/</code></pre>
+<p>Scaricatele e mettetele nella cartella assets. La cartella dove si trova il vostro main.odin dovrebbe essere così:</p>
+<pre><code>nome-del-progetto/
+├── assets/
+│   ├── devitt.png
+│   ├── devitt_walk_1.png
+│   ├── devitt_walk_2.png
+│   ├── devitt_walk_3.png
+│   ├── devitt_walk_4.png
+│   ├── devitt_walk_5.png
+│   ├── devitt_walk_6.png
+│   ├── devitt_walk_7.png
+│   ├── devitt_walk_8.png
+│   └── hall.png
+└── main.odin</code></pre>
+<h3>Frame</h3>
+<p>Un’animazione è composta da un insieme di <em>frame</em>, fotogrammi. Nel nostro caso, l’animazione della camminata di Devitt ha 8 frame.</p>
+<figure><img class="paper" src="img/costruire-videogiochi-da-zero-7/1.png" width="1456" height="354" alt="" loading="lazy"></figure>
+<p>Carichiamo queste 8 immagini in un array, <code>devittWalkFrames</code>.</p>
+<blockquote>
+<p><strong>Ripasso (parti <a href="costruire-videogiochi-da-zero-2.html">2</a> e <a href="costruire-videogiochi-da-zero-4.html">4</a>):</strong> per dichiarare una variabile, si usa il <code>:</code>. Questo vuol dire che il gioco andrà a riservare lo spazio di memoria di quella variabile.</p>
+<p>Per rappresentare invece degli <em>array</em>, ossia un insieme continuo di elementi, come possono essere in questo caso le nostre otto sprite di animazione, si usa la notazione <code>[n]type</code>, dove <em>n</em> è il numero di elementi del <em>type</em>. Quindi <code>[100]int</code> sarà un array di 100 interi, oppure <code>[8]rl.Texture2D</code> sarà un array di 8 texture in due dimensioni.</p>
+</blockquote>
+<pre><code>devittWalkFrames : [8]rl.Texture2D
+devittWalkFrames = [8]rl.Texture2D{
+	rl.LoadTexture("assets/devitt_walk_1.png"),
+	rl.LoadTexture("assets/devitt_walk_2.png"),
+	rl.LoadTexture("assets/devitt_walk_3.png"),
+	rl.LoadTexture("assets/devitt_walk_4.png"),
+	rl.LoadTexture("assets/devitt_walk_5.png"),
+	rl.LoadTexture("assets/devitt_walk_6.png"),
+	rl.LoadTexture("assets/devitt_walk_7.png"),
+	rl.LoadTexture("assets/devitt_walk_8.png"),
+}
+
+defer rl.UnloadTexture(devittWalkFrames[0])
+defer rl.UnloadTexture(devittWalkFrames[1])
+defer rl.UnloadTexture(devittWalkFrames[2])
+defer rl.UnloadTexture(devittWalkFrames[3])
+defer rl.UnloadTexture(devittWalkFrames[4])
+defer rl.UnloadTexture(devittWalkFrames[5])
+defer rl.UnloadTexture(devittWalkFrames[6])
+defer rl.UnloadTexture(devittWalkFrames[7])</code></pre>
+<p>Ricordate che la posizione degli array si calcola da 0, non da 1.</p>
+<p>Noterete che abbiamo aggiunto molto testo ripetitivo. Non preoccupatevi, più avanti vedremo dei modi più intelligenti di scrivere la cosa sopra.</p>
+<h2>Animare il personaggio</h2>
+<p>Vogliamo che la sprite di Devitt cambi in maniera periodica. Scegliamo un intervallo di tempo per aggiornare la sprite:</p>
+<pre><code>FRAME_DURATION :: 0.1</code></pre>
+<p>Definiremo quindi un cronometro che segna quanto tempo è passato dall’ultimo cambio di frame, e lo chiameremo <em>animationFrameTimer</em>.</p>
+<p>Abbiamo bisogno ora di un indice che ci dica che parte dell’array mostrare. Chiamiamo questo indice <em>animationFrame</em>, e inizializziamolo assieme al cronometro:</p>
+<pre><code>animationFrame := 0
+animationFrameTimer : f32 = 0</code></pre>
+<p>Adesso, dentro il loop, mettiamo il nostro <em>animationFrameTimer</em> e lo aggiorniamo ad ogni frame aumentandolo di un <em>dt</em>.</p>
+<pre><code>animationFrameTimer += dt</code></pre>
+<blockquote>
+<p><strong>Ripasso (<a href="costruire-videogiochi-da-zero-2.html">parte 2</a>):</strong> l’operatore <code>a += b</code> è equivalente a scrivere <code>a = a + b</code>.</p>
+</blockquote>
+<p>Ora dobbiamo fare un if: se <code>animationFrameTimer</code> raggiunge o supera <code>FRAME_DURATION</code>, allora passiamo al prossimo frame.</p>
+<pre><code>if animationFrameTimer &gt;= FRAME_DURATION {
+	animationFrameTimer = 0 // resetta il timer
+	animationFrame += 1 // si passa al prossimo frame dell'animazione
+}</code></pre>
+<p>Però sappiamo che la nostra animazione ha 8 frame, per cui dobbiamo ripartire da 0 quando <code>animationFrame</code> arriva ad 8 (ricordate che gli indici degli array partono da 0, e non da 1):</p>
+<pre><code>if animationFrameTimer &gt;= FRAME_DURATION {
+	animationFrameTimer = 0
+	animationFrame += 1
+	if animationFrame == 8 do animationFrame = 0
+}</code></pre>
+<p>Quindi poi possiamo disegnare la sprite di Devitt che si muove:</p>
+<pre><code>rl.DrawTextureEx(devittWalkFrames[animationFrame], pos, 0, SCALE, rl.WHITE)</code></pre>
+<p>Quindi, mettendo tutto insieme:</p>
+<pre><code>package main
+
+import rl "vendor:raylib"
+import "core:math/linalg"
+
+NATIVE_WINDOW_WIDTH :: 105
+NATIVE_WINDOW_HEIGHT :: 60
+SCALE :: 10
+WINDOW_WIDTH :: NATIVE_WINDOW_WIDTH * SCALE
+WINDOW_HEIGHT :: NATIVE_WINDOW_HEIGHT * SCALE
+SPEED :: 30 * SCALE
+FRAME_DURATION :: 0.1
+
+main :: proc() {
+	rl.InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "window")
+	defer rl.CloseWindow()
+
+	devittSprite := rl.LoadImage("assets/devitt.png")
+	defer rl.UnloadImage(devittSprite)
+	devittWalkFrames : [8]rl.Texture2D
+	devittWalkFrames = [8]rl.Texture2D{
+		rl.LoadTexture("assets/devitt_walk_1.png"),
+		rl.LoadTexture("assets/devitt_walk_2.png"),
+		rl.LoadTexture("assets/devitt_walk_3.png"),
+		rl.LoadTexture("assets/devitt_walk_4.png"),
+		rl.LoadTexture("assets/devitt_walk_5.png"),
+		rl.LoadTexture("assets/devitt_walk_6.png"),
+		rl.LoadTexture("assets/devitt_walk_7.png"),
+		rl.LoadTexture("assets/devitt_walk_8.png"),
+	}
+
+	defer rl.UnloadTexture(devittWalkFrames[0])
+	defer rl.UnloadTexture(devittWalkFrames[1])
+	defer rl.UnloadTexture(devittWalkFrames[2])
+	defer rl.UnloadTexture(devittWalkFrames[3])
+	defer rl.UnloadTexture(devittWalkFrames[4])
+	defer rl.UnloadTexture(devittWalkFrames[5])
+	defer rl.UnloadTexture(devittWalkFrames[6])
+	defer rl.UnloadTexture(devittWalkFrames[7])
+
+	animationFrame := 0
+	animationFrameTimer : f32 = 0
+
+	hall := rl.LoadTexture("assets/hall.png")
+	defer rl.UnloadTexture(hall)
+	devitt := rl.LoadTexture("assets/devitt.png")
+	defer rl.UnloadTexture(devitt)
+
+	devittCollisionBorder := rl.GetImageAlphaBorder(devittSprite, 0)
+
+	pos := rl.Vector2{46, 24} * SCALE
+
+	dimensions := rl.Vector2{devittCollisionBorder.width, devittCollisionBorder.height} * SCALE
+	offset := rl.Vector2{devittCollisionBorder.x, devittCollisionBorder.y} * SCALE
+
+	rl.SetTargetFPS(60)
+
+	for !rl.WindowShouldClose() {
+		rl.BeginDrawing()
+		rl.ClearBackground(rl.BLACK)
+		rl.DrawTextureEx(hall, {0, 0}, 0, SCALE, rl.WHITE)
+		dt := rl.GetFrameTime()
+		direction := rl.Vector2{0, 0}
+
+		if rl.IsKeyDown(.RIGHT) do direction += rl.Vector2{1, 0}
+		if rl.IsKeyDown(.LEFT)  do direction += rl.Vector2{-1, 0}
+
+		direction = linalg.normalize0(direction)
+		vel := direction * SPEED
+		pos = pos + vel * dt
+
+		pos.x = clamp(pos.x, -offset.x, WINDOW_WIDTH - dimensions.x - offset.x)
+
+		animationFrameTimer += dt
+		if animationFrameTimer &gt;= FRAME_DURATION {
+			animationFrameTimer = 0
+			animationFrame += 1
+			if animationFrame == 8 do animationFrame = 0
+		}
+
+		rl.DrawTextureEx(devittWalkFrames[animationFrame], pos, 0, SCALE, rl.WHITE)
+		rl.EndDrawing()
+	}
+}</code></pre>
+<p>Giriamo il codice, e vediamo il risultato:</p>
+<figure><img src="img/costruire-videogiochi-da-zero-7/2.gif" width="1050" height="600" alt="" loading="lazy"></figure>
+<p>Vediamo un’animazione! Non è quella desiderata, perché vediamo Devitt che fa un moonwalk e anche stando fermo parte l’animazione.</p>
+<h2>Legare l’animazione al movimento</h2>
+<p>Il personaggio si sta muovendo solo quando la direzione della velocità non è zero.<br>Dobbiamo fare quindi in modo che, se la direzione della velocità è nulla, allora venga mostrata la sprite “a riposo”, e se invece non è nulla, venga mostrato il frame d’animazione della camminata.<br>In passato abbiamo visto il costrutto <code>if</code>, adesso introduciamo il costrutto <code>if ... else</code>.<br>Questo è piuttosto semplice: se la condizione che fa attivare l’<code>if</code> non si verifica, allora si eseguono le istruzioni nelle parentesi graffe dopo l’<code>else</code>:</p>
+<pre><code>if direction.x == 0 {
+	rl.DrawTextureEx(devitt, pos, 0, SCALE, rl.WHITE)
+	animationFrame = 0
+	animationFrameTimer = 0
+} else {
+	animationFrameTimer += dt
+	if animationFrameTimer &gt;= FRAME_DURATION {
+		animationFrameTimer = 0
+		animationFrame += 1
+		if animationFrame == 8 do animationFrame = 0
+	}
+	rl.DrawTextureEx(devittWalkFrames[animationFrame], pos, 0, SCALE, rl.WHITE)
+}</code></pre>
+<p>Notare che quando Devitt è fermo resettiamo il timer e l’indice del frame a 0, così che possa ripartire dal primo frame quando riprende il movimento.</p>
+<p>Girate il codice, e avrete questo:</p>
+<figure><img src="img/costruire-videogiochi-da-zero-7/3.gif" width="1050" height="600" alt="" loading="lazy"></figure>
+<p>Ora l’animazione parte solo quando Devitt cammina, ma abbiamo ancora un moonwalk: dobbiamo fare in modo che Devitt si giri verso sinistra.</p>
+<h2>Specchiare l’animazione</h2>
+<p>Invece di disegnare una seconda serie di sprite per il movimento verso sinistra, useremo le stesse sprite, ma specchiate.</p>
+<p>Per farlo, sfrutteremo una funzione di raylib che fornisce una modalità semplice per disegnare le texture specchiate, <code>rl.DrawTexturePro</code>:</p>
+<figure><img src="img/costruire-videogiochi-da-zero-7/4.png" width="1456" height="137" alt="" loading="lazy"></figure>
+<pre><code>void DrawTexturePro(Texture2D texture, Rectangle source, Rectangle dest, Vector2 origin, float rotation, Color tint); // Draw a part of a texture defined by a rectangle with 'pro' parameters</code></pre>
+<p>Perché questa funzione? Perché <code>DrawTextureEx</code> prende sempre tutta la texture, e non ci permette di scegliere in che direzione leggerla. <code>DrawTexturePro</code> invece ha due rettangoli:</p>
+<ul>
+<li>
+<p><code>source</code> che è il pezzo della texture da prendere</p>
+</li>
+<li>
+<p><code>dest</code> che dice dove e quanto grande va disegnata sullo schermo</p>
+</li>
+</ul>
+<p><code>source</code> in particolare può accettare di avere larghezza negativa. In quel caso raylib legge l’immagine da destra verso sinistra, e Devitt esce specchiato.</p>
+<figure><img class="paper" src="img/costruire-videogiochi-da-zero-7/5.png" width="1456" height="976" alt="" loading="lazy"></figure>
+<p><code>origin</code> e <code>rotation</code> servono a indicare la posizione dell’asse di rotazione e l’angolo di rotazione della sprite, cosa che a noi al momento non interessa.</p>
+<p>Qui trovate un <a href="https://www.raylib.com/examples/textures/loader.html?name=textures_srcrec_dstrec">esempio di come si usa </a><code>DrawTexturePro</code>.</p>
+<figure><img class="paper" src="img/costruire-videogiochi-da-zero-7/6.png" width="1456" height="691" alt="" loading="lazy"></figure>
+<p>Nel nostro caso, <code>source</code> è:</p>
+<pre><code>source := rl.Rectangle{0, 0, f32(devitt.width), f32(devitt.height)}</code></pre>
+<p>Però come abbiamo detto, dobbiamo fare in modo che quando Devitt è rivolto verso sinistra, la sprite venga specchiata.<br>Quindi usiamo una variabile <em>booleana</em>, ossia a valori vero o falso, per ricordarci da che parte sta guardando Devitt:</p>
+<pre><code>facingLeft : bool = false</code></pre>
+<p>Così tramite un check della direzione possiamo decidere se il personaggio è rivolto a destra o sinistra:</p>
+<pre><code>if direction.x == -1 do facingLeft = true
+if direction.x == 1 do facingLeft = false</code></pre>
+<p>Questa informazione la useremo per decidere se mettere la larghezza negativa:</p>
+<pre><code>if facingLeft do source.width = -source.width</code></pre>
+<p>Così poi possiamo scrivere la <code>dest</code>:</p>
+<pre><code>dest := rl.Rectangle{pos.x, pos.y, f32(devitt.width) * SCALE, f32(devitt.height) * SCALE}</code></pre>
+<p>Quindi, ora possiamo usare queste informazioni per specificare come disegnare le texture. Sostituiamo ai <code>DrawTextureEx</code> che avevamo in precedenza i <code>DrawTexturePro</code>:</p>
+<pre><code>rl.DrawTexturePro(devitt, source, dest, {0, 0}, 0, rl.WHITE)</code></pre>
+<pre><code>rl.DrawTexturePro(devittWalkFrames[animationFrame], source, dest, {0, 0}, 0, rl.WHITE)</code></pre>
+<p>Il codice finale:</p>
+<pre><code>package main
+
+import rl "vendor:raylib"
+import "core:math/linalg"
+
+NATIVE_WINDOW_WIDTH :: 105
+NATIVE_WINDOW_HEIGHT :: 60
+SCALE :: 10
+WINDOW_WIDTH :: NATIVE_WINDOW_WIDTH * SCALE
+WINDOW_HEIGHT :: NATIVE_WINDOW_HEIGHT * SCALE
+SPEED :: 30 * SCALE
+FRAME_DURATION :: 0.1
+
+main :: proc() {
+	rl.InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "window")
+	defer rl.CloseWindow()
+
+	devittSprite := rl.LoadImage("assets/devitt.png")
+	defer rl.UnloadImage(devittSprite)
+	devittWalkFrames : [8]rl.Texture2D
+	devittWalkFrames = [8]rl.Texture2D{
+		rl.LoadTexture("assets/devitt_walk_1.png"),
+		rl.LoadTexture("assets/devitt_walk_2.png"),
+		rl.LoadTexture("assets/devitt_walk_3.png"),
+		rl.LoadTexture("assets/devitt_walk_4.png"),
+		rl.LoadTexture("assets/devitt_walk_5.png"),
+		rl.LoadTexture("assets/devitt_walk_6.png"),
+		rl.LoadTexture("assets/devitt_walk_7.png"),
+		rl.LoadTexture("assets/devitt_walk_8.png"),
+	}
+
+	defer rl.UnloadTexture(devittWalkFrames[0])
+	defer rl.UnloadTexture(devittWalkFrames[1])
+	defer rl.UnloadTexture(devittWalkFrames[2])
+	defer rl.UnloadTexture(devittWalkFrames[3])
+	defer rl.UnloadTexture(devittWalkFrames[4])
+	defer rl.UnloadTexture(devittWalkFrames[5])
+	defer rl.UnloadTexture(devittWalkFrames[6])
+	defer rl.UnloadTexture(devittWalkFrames[7])
+
+	animationFrame := 0
+	animationFrameTimer : f32 = 0
+	facingLeft : bool = false
+
+	hall := rl.LoadTexture("assets/hall.png")
+	defer rl.UnloadTexture(hall)
+	devitt := rl.LoadTexture("assets/devitt.png")
+	defer rl.UnloadTexture(devitt)
+
+	devittCollisionBorder := rl.GetImageAlphaBorder(devittSprite, 0)
+
+	pos := rl.Vector2{46, 24} * SCALE
+
+	dimensions := rl.Vector2{devittCollisionBorder.width, devittCollisionBorder.height} * SCALE
+	offset := rl.Vector2{devittCollisionBorder.x, devittCollisionBorder.y} * SCALE
+
+	rl.SetTargetFPS(60)
+
+	for !rl.WindowShouldClose() {
+		rl.BeginDrawing()
+		rl.ClearBackground(rl.BLACK)
+		rl.DrawTextureEx(hall, {0, 0}, 0, SCALE, rl.WHITE)
+		dt := rl.GetFrameTime()
+		direction := rl.Vector2{0, 0}
+
+		if rl.IsKeyDown(.RIGHT) do direction += rl.Vector2{1, 0}
+		if rl.IsKeyDown(.LEFT)  do direction += rl.Vector2{-1, 0}
+
+		direction = linalg.normalize0(direction)
+		vel := direction * SPEED
+		pos = pos + vel * dt
+
+		pos.x = clamp(pos.x, -offset.x, WINDOW_WIDTH - dimensions.x - offset.x)
+
+		if direction.x == -1 do facingLeft = true
+		if direction.x == 1 do facingLeft = false
+
+		source := rl.Rectangle{0, 0, f32(devitt.width), f32(devitt.height)}
+		if facingLeft do source.width = -source.width
+
+		dest := rl.Rectangle{pos.x, pos.y, f32(devitt.width) * SCALE, f32(devitt.height) * SCALE}
+
+		if direction.x == 0 {
+			rl.DrawTexturePro(devitt, source, dest, {0, 0}, 0, rl.WHITE)
+			animationFrame = 0
+			animationFrameTimer = 0
+		} else {
+			animationFrameTimer += dt
+			if animationFrameTimer &gt;= FRAME_DURATION {
+				animationFrameTimer = 0
+				animationFrame += 1
+				if animationFrame == 8 do animationFrame = 0
+			}
+			rl.DrawTexturePro(devittWalkFrames[animationFrame], source, dest, {0, 0}, 0, rl.WHITE)
+		}
+		rl.EndDrawing()
+	}
+}</code></pre>
+<figure><img src="img/costruire-videogiochi-da-zero-7/7.gif" width="1050" height="600" alt="" loading="lazy"></figure>
+<h2>Conclusioni</h2>
+<p>Adesso abbiamo un codice funzionante.<br>Molte delle cose che abbiamo visto possono essere scritte meglio, e lo faremo man mano che introdurremo nuove funzioni e tecniche. Essendo una serie pensata per imparare, voglio evitare di fare troppi salti alla volta.</p>
+<p>Nelle prossime parti vedremo come gestire le interazioni e inizieremo a creare un’interfaccia utente.</p>
+<h2>Ringraziamenti e licenze</h2>
+<ul>
+<li>
+<p>Grazie a Giovanni, che sta portando avanti una <a href="https://github.com/Giomamo/Costruire-videogiochi-da-zero">versione in C del codice</a> della serie.</p>
+</li>
+<li>
+<p>Asset grafico tratto da <em>The Last Door</em> di <a href="https://thegamekitchen.com/">The Game Kitchen</a>, distribuito con licenza <a href="https://creativecommons.org/licenses/by/3.0/">Creative Commons Attribution 3.0 Unported</a>.</p>
+</li>
+<li>
+<p><a href="https://opengameart.org/content/the-last-door-season-one-complete-assets-pack">Pacchetto originale su OpenGameArt</a></p>
+</li>
+</ul>
+</article>
+
+  <nav class="series-nav">
+    <a href="costruire-videogiochi-da-zero-6.html">&larr; Parte 6</a>
+    <a class="next" href="costruire-videogiochi-da-zero-8.html">Parte 8 &rarr;</a>
+  </nav>
+  <p class="post-nav"><a href="../tutorials.html" lang="en">&larr; All tutorials</a></p>
+</main>
+
+<footer class="site-foot" lang="en">
+  <p>
+    Newsletters: <a href="https://mechanapoleon.substack.com/" rel="me">Minimi Locali</a> &middot;
+    <a href="https://doorstotheunknown.substack.com/">Doors to the Unknown</a>
+  </p>
+  <p>
+    <a href="https://www.youtube.com/@minimilocali">YouTube</a> &middot;
+    <a href="https://github.com/mechanapoleon">GitHub</a> &middot;
+    <a href="../feed.xml">RSS</a>
+  </p>
+</footer>
+
+</body>
+</html>

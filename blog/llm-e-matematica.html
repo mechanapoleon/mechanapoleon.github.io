@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM e Matematica: Come l'AI sta Rivoluzionando le Dimostrazioni dei Teoremi &middot; Minimi Locali</title>
+<meta name="description" content="Dove parlo di un po&#x27; di cose accadute negli ultimi anni">
+<link rel="alternate" type="application/rss+xml" title="Minimi Locali" href="../feed.xml">
+<link rel="icon" href="../logo.svg">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+<header class="masthead site-head" lang="en">
+  <p class="site-title"><a href="../index.html"><img src="../logo-wide.png" width="1186" height="428" alt="Minimi Locali"></a></p>
+  <nav class="site-nav">
+    <a href="../index.html#writing">Writing</a>
+    <a href="../tutorials.html">Tutorials</a>
+    <a href="../contact.html">Contact</a>
+    <a href="https://www.youtube.com/@minimilocali">YouTube<span aria-hidden="true"> ↗</span></a>
+  </nav>
+</header>
+
+<main>
+<article>
+<h1>LLM e Matematica: Come l'AI sta Rivoluzionando le Dimostrazioni dei Teoremi</h1>
+<p class="subtitle">Dove parlo di un po' di cose accadute negli ultimi anni</p>
+<p class="post-meta">Daniele Ceravolo, <time datetime="2025-01-31">31 gennaio 2025</time></p>
+
+<p>Dato che con persone diverse mi sono trovato a argomentare su LLM in matematica e ho deciso di scrivere questo post unico per mettere su un po’ di argomenti, per non ripetermi. Naturalmente non ho pretesa di completezza, ma vuole essere una overview di un po’ di cose che sono uscite l’ultimo anno.</p>
+<p>Purtroppo essendo l’hot topic del momento, è pieno di fuffaroli che ne parlano, ma tranquilli, sotto vi citerò praticamente solo matematici.</p>
+<p>Vedo ancora molto scetticismo quando parlo di LLM in matematica, e voglio spiegarvi perché secondo me stanno per diventare fondamentali. Ad oggi, 31 Gennaio 2025, non è una opinione così controversa, almeno per chi segue quello che accade.</p>
+<h2>Dimostrazione Automatica di Teoremi e LLM</h2>
+<p>Ci sono diverse medaglie Fields che già usano le LLM. </p>
+<p>Per chi non lo sapesse, la medaglie Fields è uno dei premi più prestigiosi in matematica, e tende spesso ad essere paragonato al Nobel. Sono molto diversi, perché le medaglie Fields vengono assegnate ogni 4 anni e per vincerla bisogna avere meno di 40 anni, il che cambia molto il tipo di persona che la vince rispetto al Nobel.</p>
+<p>Terence Tao è uno di questi. Ne parla spesso nel suo blog (<a href="https://terrytao.wordpress.com/about/ai-generated-versions-of-the-ai-anthology-article/?utm_source=chatgpt.com">qua)</a>, o su mathodon (<a href="https://mathstodon.xyz/@tao/113132503432772494">qua</a>). Rimando anche a un suo talk della scorsa estate in cui trae le sue considerazioni generali.</p>
+<iframe class="video" src="https://www.youtube-nocookie.com/embed/_sTDSO74D8Q?rel=0&amp;autoplay=0&amp;showinfo=0&amp;enablejsapi=0" title="YouTube video" loading="lazy" allowfullscreen></iframe>
+<p>Terence Tao paragona o1, uno degli ultimi modelli di OpenAI, a <em>“un mediocre, ma non totalmente incompetente, studente di dottorato”. </em></p>
+<p>Ma al di là dell’uso di Tao, che fa pensare che con capacità delle LLM che migliorano possano rendere questo “studente” meno incompetente, c’è un altro uso che penso diventerà un silver bullet. Ed è l’Automated Theorem Proving. </p>
+<h3>Lean</h3>
+<p>Le LLM si combinano bene con un’altra tecnologia che si è sviluppata molto negli ultimi anni, che è quella dell’<em>Automated Theorem Proving</em>, con software tipo <em><a href="https://en.wikipedia.org/wiki/Lean_(proof_assistant)">Lean</a></em>.</p>
+<p>L’ambizione di Lean è quella di creare un linguaggio che sia in grado di generare dimostrazioni automatiche di teoremi. L’idea sarebbe di scrivere una certa proposizione, e poi usare Lean per valutare automaticamente che sia vera o falsa, seguendo dei passaggi dimostrativi validi.</p>
+<p>Ora un problema che c’è in questo tipo di dimostrazioni è che magari sono intelligibili da esseri umani. </p>
+<p>Ci sono diversi matematici interessati a questo, per esempio qui un blog post di un’altra medaglia Fields che annuncia il progetto Astera. C’è interesse quindi nell’usare queste due tecniche insieme</p>
+<p><a href="https://gowers.wordpress.com/2022/04/28/announcing-an-automatic-theorem-proving-project/">blog post di Gowers in cui annuncia Astera</a></p>
+<p>I risultati ottenuti con Lean sono sempre più impressionanti, e questo ci porta alla terza medaglia Fields di cui parliamo in questo post: <strong>Peter Scholze</strong>.</p>
+<p>Non mi dilungo troppo su quanto queste figure siano quasi leggendarie, veri e propri "<em>oracoli</em>" della matematica (basti pensare al ruolo di Scholze nella discussione sulla congettura ABC di Mochizuki). A soli 24 anni, Scholze è diventato professore all'Università di Bonn e ha avviato un programma di ricerca innovativo: quello della <strong>matematica condensata</strong>.</p>
+<p>Scholze ha anche utilizzato <strong>Lean</strong> per verificare e perfezionare una dimostrazione di un teorema non banale, emerso all'interno del progetto <em>Liquid Tensor Experiment</em>.</p>
+<p><a href="https://xenaproject.wordpress.com/2021/06/05/half-a-year-of-the-liquid-tensor-experiment-amazing-developments/">Qui il suo blog post</a></p>
+<p><a href="https://www.quantamagazine.org/lean-computer-program-confirms-peter-scholze-proof-20210728/">Articolo di Quanta Magazine che spiega cosa è successo</a></p>
+<p>Ora, torniamo alle LLM. Come si combinano queste tecnologie? Fortunatamente, Google DeepMind ci offre un esempio concreto: ha sviluppato un'IA che ha ottenuto una performance equivalente a una medaglia d’argento all'International Mathematical Olympiad (IMO), risolvendo quattro problemi su sei e totalizzando 28 punti su 42.</p>
+<p><a href="https://deepmind.google/discover/blog/ai-solves-imo-problems-at-silver-medal-level/">Google vince una medaglia d'argento alle LLM con un software</a></p>
+<p>Alcune precisazioni importanti:</p>
+<ul>
+<li>
+<p>Non sono stati rivelati i <strong>costi computazionali</strong>, ma devono essere stati enormi.</p>
+</li>
+<li>
+<p>A differenza degli umani, che avevano poche ore a disposizione, l’IA ha impiegato oltre <strong>60 ore per alcuni problemi</strong>.</p>
+</li>
+<li>
+<p>I problemi non sono stati dati direttamente alla macchina: prima sono stati <strong>formalizzati manualmente in Lean</strong>, e solo dopo il sistema ha iniziato a lavorarci.</p>
+</li>
+</ul>
+<h3>Come ha funzionato</h3>
+<p>Le IMO propongono problemi di diversa natura, alcuni risolvibili con tecniche note, altri più ostici. Per questa seconda categoria, Google ha adottato un approccio innovativo:</p>
+<ol>
+<li>
+<p>Ha raccolto un vasto database di problemi IMO.</p>
+</li>
+<li>
+<p>Ha usato un <strong>LLM per autoformalizzarli in Lean</strong> (anche se in modo imperfetto).</p>
+</li>
+<li>
+<p>Anche le formalizzazioni errate sono state utili come dati di addestramento, poiché spesso corrispondevano a versioni semplificate del problema originale.</p>
+</li>
+<li>
+<p>Quando il modello tentava di risolvere un problema, se falliva, generava <strong>variazioni dello statement</strong> fino a trovare versioni dimostrabili.</p>
+</li>
+<li>
+<p>Una volta dimostrate le versioni più semplici, le utilizzava come passi intermedi per arrivare alla dimostrazione completa del problema originale.</p>
+</li>
+</ol>
+<p>Questa strategia è fondamentalmente <strong>"inumana"</strong>: non è il modo in cui gli esseri umani affrontano la risoluzione di problemi matematici. Tuttavia, proprio per questo, è straordinariamente utile: introduce un nuovo strumento, <strong>quasi ortogonale</strong> alle tecniche abituali, per verificare la veridicità di un teorema.</p>
+<p>Gowers sottolinea che, sebbene questo sistema non sia ancora in grado di <strong>risolvere </strong>problemi aperti, potrebbe diventare un potente strumento di supporto per i matematici. Un modello capace di rispondere rapidamente a domande di difficoltà moderata sarebbe massivamente utile nella ricerca.</p>
+<p>Nel prossimo futuro, episodi come quello della correzione della prova di Scholze potrebbero non essere più eccezioni legate a un genio individuale, ma diventare la norma. Dimostrare un teorema potrebbe significare enunciare una serie di lemmi e lasciare che un’IA ne verifichi la validità. <strong>Se poi questa prova sia intelligibile per un essere umano, sarà un altro discorso.</strong></p>
+<h2>I Costi</h2>
+<p>I costi di questa operazione sono stati enormi. Ed è qui che arriviamo a un altro punto cruciale: <strong>ci sarà un trend di diminuzione dei costi</strong>. Questo avverrà per due ragioni principali:</p>
+<ol>
+<li>
+<p><strong>Modelli più piccoli e specializzati</strong> – Le tecniche per sviluppare <strong>modelli più efficienti</strong> e mirati stanno migliorando rapidamente. Modelli come <strong>DeepSeek</strong> e alcune varianti di <strong>Llama</strong> confermano un trend già in atto: la creazione di <strong>LLM più piccoli</strong>, ottimizzati per compiti specifici, che costano solo una frazione rispetto ai modelli di frontiera.</p>
+</li>
+<li>
+<p><strong>Investimenti nell'output energetico</strong> – Tra i principali <strong>bottleneck</strong> oggi non c’è solo quello computazionale, ma anche quello <strong>energetico</strong>. L'industria sta già muovendo investimenti enormi per aumentare la produzione energetica disponibile per il training e l'inferenza delle IA.</p>
+</li>
+</ol>
+<p>Esempio, qui intervista a Zuckerberg dove ne parla, intorno al minuto 26.</p>
+<iframe class="video" src="https://www.youtube-nocookie.com/embed/bc6uFV9CJGg?start=1569&amp;rel=0&amp;autoplay=0&amp;showinfo=0&amp;enablejsapi=0" title="YouTube video" loading="lazy" allowfullscreen></iframe>
+<p>Tutte le big tech si stanno muovendo per aumentare la capacità energetica.</p>
+<p><a href="https://www.ft.com/content/d0db03e1-98fc-429b-b8b8-cb6c006ee017">Qua un articolo del financial times</a></p>
+<h2>Anche a Capacità Esistenti, c’è alta utilità</h2>
+<p>Un errore che si fa a pensare a questi modelli, è che basta che venga rilasciato il modello e l’utilità è estratta subito. Come tutte le tecnologie, questi modelli richiedono infrastrutture, e vanno inseriti nella produzione industriale pre esistente.</p>
+<p>Un parallelo può essere l’automobile. L’impatto che ha avuto sulla produttività è innegabile, ma è dipese da tutta una serie di altre tecnologie e investimenti, come le strade asfaltate, la gomma vulcanica, o i sistemi di distribuzione del carburante. L’innovazione esprime il suo potenziale sempre in un certo contesto.</p>
+<p>Lo stesso vale per le LLM nella matematica. Non basta avere modelli potenti: serve costruire implementazioni che i matematici possano usare davvero, interfacce intuitive, sistemi di integrazione con gli strumenti esistenti. È un'architettura complessa, e costruirla richiede tempo.</p>
+<p>Per la matematica è uguale: fare una implementazione facile da usare per i matematici che ne faccia applicare il consumo richiede abbastanza tempo.</p>
+<p>Un parallelo interessante è TeX. Prima della sua introduzione, la composizione di testi matematici richiedeva tipografi specializzati ed era costosa. TeX (e poi LaTeX) ha democratizzato la tipografia matematica di qualità, diventando lo standard de facto della comunità. Non è successo dall'oggi al domani - c'è voluto tempo perché l'adozione diventasse diffusa. Ma una volta che la comunità ha visto i vantaggi, il cambiamento è diventato irreversibile.</p>
+<h2>Bonus - un po’ di esempi di cose non triviali di o1</h2>
+<h3>Problema di autovalori su un bordo non banale</h3>
+<p><em>Consider the classic eigenvalue problem -Laplace u = lambda u on a regular hexagon (with homogeneous Dirichlet boundary conditions). Can you qualitatively describe the first say six eigenvalues and eigenfunctions. What are their degeneracies? (explain). How many minima/maxima/nodal domains do we expect for the first few eigenfunctions?</em></p>
+<p>https://chatgpt.com/share/66fea1eb-c9f8-800b-a744-d69b0b872bf8</p>
+<h4>con mathematica</h4>
+<pre><code>{vals, funs} = 
+  NDEigensystem[{-Laplacian[u[x, y], {x, y}], 
+    DirichletCondition[u[x, y] == 0, True]}, 
+   u[x, y], {x, y} \[Element] RegularPolygon[6], 12];
+
+Table[Plot3D[funs[[i]], {x, y} \[Element] RegularPolygon[6], 
+  PlotRange -&gt; All, PlotLabel -&gt; vals[[i]], 
+  PlotTheme -&gt; "Minimal"], {i, Length[vals]}]</code></pre>
+<figure><img class="paper" src="img/llm-e-matematica/1.png" width="1456" height="984" alt="" loading="lazy"></figure>
+<h3>Propagazione super-liminale nell’equazione di diffusione</h3>
+<p>Nota: il paper che risolveva il problema è uscito due giorni prima la release di o1, quindi non può essere finito nel training dataset.</p>
+<p>https://arxiv.org/abs/2410.19396</p>
+<p><em>It is well known that the diffusion equation leads to super-luminal speed. How can one use the Juettner distribution to 'fix' this flaw?</em></p>
+<p><em>...</em></p>
+<p><em>What is the propagator (time-dependent Green's function) for this PDE? Say in 1+1D.</em></p>
+<p><a href="https://chatgpt.com/share/671fabf3-96e0-800b-910a-c9b02874c952"> risposta di o1</a></p>
+<h4>piccolo check con mathematica</h4>
+<pre><code>GreenFunction[D[u[x, t], t] - \[ScriptCapitalD] D[u[x, t], {x, 2}], 
+ u[x, t], {x, -\[Infinity], \[Infinity]}, t, {y, s}]</code></pre>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mfrac><mrow><mi>θ</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>−</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo><msup><mi>e</mi><mrow><mi>−</mi><mfrac><mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>−</mo><mi>y</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><mrow><mn>4</mn><mi>𝒟</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>−</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac></mrow></msup></mrow><mrow><mn>2</mn><msqrt><mi>π</mi></msqrt><msqrt><mrow><mi>𝒟</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>−</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo></mrow></msqrt></mrow></mfrac><annotation encoding="application/x-tex">\frac{\theta (t-s) e^{-\frac{(x-y)^2}{4 \mathcal{D} (t-s)}}}{2 \sqrt{\pi } \sqrt{\mathcal{D} (t-s)}}</annotation></semantics></math></p>
+</article>
+
+  <p class="post-nav"><a href="../index.html#writing" lang="en">&larr; All writing</a></p>
+</main>
+
+<footer class="site-foot" lang="en">
+  <p>
+    Newsletters: <a href="https://mechanapoleon.substack.com/" rel="me">Minimi Locali</a> &middot;
+    <a href="https://doorstotheunknown.substack.com/">Doors to the Unknown</a>
+  </p>
+  <p>
+    <a href="https://www.youtube.com/@minimilocali">YouTube</a> &middot;
+    <a href="https://github.com/mechanapoleon">GitHub</a> &middot;
+    <a href="../feed.xml">RSS</a>
+  </p>
+</footer>
+
+</body>
+</html>
